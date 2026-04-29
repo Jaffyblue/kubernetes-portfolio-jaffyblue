@@ -11,7 +11,7 @@
 | # | Session | Date | Recording URL | Passcode |
 |---|---------|------|---------------|----------|
 | 1 | Class Recording | 2026-04-23 | https://us02web.zoom.us/rec/share/VSiXOxXpoze44aAZxhirFdLF9ujPa9XWA0E5skdF3axuAMu8sMEEpRJwrrAO3yzA.RQ9V1K5NCsYnU-zx?pwd=DDtykFFGvqr_PTA6CgAAIAAAADnlCZA20SjoM6G7ReRJjy2adi77BRimc5vKLgowrVlaEYSiwM3P3z1-_fr0FBkmkDAwMDAwNA | — |
-| 2 | Docker Architecture | 2026-04-28 | https://us02web.zoom.us/rec/share/OoSozKHDb5QGmS5fXRBKFvWH5Xrnz7R4jUpWm8KPYVrkLUgRRqKNe-vfE4OobiPH.GVL4hCl6hts-R-iP?pwd=DCmHsJFrtb4eOULxHwAAIAAAAJkx0mnYN7l8WRw4J5QGGoBjg_GEzNdGKzkaNvZySi1_1r9ELP_S2rqZYJbPrXG9YjAwMDAwNA | — |
+| 2 | Docker Architecture | 2026-04-28 | https://us02web.zoom.us/rec/share/P4oL8SE_4lXR_Ux5UMqYgo2snLTTAnu6HSg_CezLXq2wK-j3m3LZ1D1Noj2vTQEN.Am9ly9eZ7OD9h34R?startTime=1777131443000&pwd=DJQztaaMQEvwrnYVywAAIAAAAHAaiU3KudSqT-R4fAbtwPZVOeSfqiveXyRwv35G7CHH2XCMovfeRHmFj5bvViIyBDAwMDAwNA | — |
 
 ---
 
@@ -23,4 +23,4 @@
 
 ---
 
-*Last updated: 2026-04-28 | Source: #kubernetes-january-2026-cohort Slack channel*
+*Last updated: 2026-04-29 | Source: #kubernetes-january-2026-cohort Slack channel*
