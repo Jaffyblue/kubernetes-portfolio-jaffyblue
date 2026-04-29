@@ -31,6 +31,7 @@
 | Assignment | Covers | Topic |
 |------------|--------|-------|
 | [Assignment 01](./assignments/01-cli-and-docker-commands.md) | Sessions 1–2 | CLI Essentials & Docker Commands |
+| [Assignment 02](./assignments/02-running-containers-and-images.md) | Sessions 3–4 | Running Containers & Images Deep Dive (PR submission) |
 
 ## Docker Labs
 
