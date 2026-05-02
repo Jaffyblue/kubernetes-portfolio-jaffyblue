@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emagetech Kubernetes Cohort — Student Journey</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange:  #F97316;
+      --orange-light: #FFF7ED;
+      --orange-mid: #FDBA74;
+      --dark:    #0F172A;
+      --mid:     #1E293B;
+      --slate:   #475569;
+      --light:   #F8FAFC;
+      --border:  #E2E8F0;
+      --green:   #10B981;
+      --blue:    #3B82F6;
+      --purple:  #8B5CF6;
+      --pink:    #EC4899;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--light);
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, var(--dark) 0%, #1E3A5F 100%);
+      color: white;
+      padding: 60px 40px 50px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 300px; height: 300px;
+      background: var(--orange);
+      opacity: 0.08;
+      border-radius: 50%;
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; left: -40px;
+      width: 250px; height: 250px;
+      background: var(--blue);
+      opacity: 0.06;
+      border-radius: 50%;
+    }
+    .logo-badge {
+      display: inline-block;
+      background: var(--orange);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+    }
+    header h1 span { color: var(--orange); }
+    header p {
+      font-size: 17px;
+      color: #94A3B8;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 60px 24px;
+    }
+
+    /* ── JOURNEY ── */
+    .journey {
+      position: relative;
+    }
+    /* vertical line */
+    .journey::before {
+      content: '';
+      position: absolute;
+      left: 36px;
+      top: 0; bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--orange) 0%, var(--blue) 50%, var(--green) 100%);
+      border-radius: 4px;
+    }
+
+    .stage {
+      display: flex;
+      gap: 28px;
+      margin-bottom: 48px;
+      position: relative;
+    }
+
+    /* circle node */
+    .stage-node {
+      flex-shrink: 0;
+      width: 75px;
+      height: 75px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    }
+    .stage-node .step-num {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+
+    .stage-content {
+      flex: 1;
+      padding-top: 6px;
+    }
+
+    .stage-card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px 28px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+
+    .stage-card h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .stage-card .subtitle {
+      font-size: 13px;
+      color: var(--slate);
+      margin-bottom: 16px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .col-block {
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .col-block h4 {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .col-block ul {
+      list-style: none;
+      padding: 0;
+    }
+    .col-block ul li {
+      font-size: 13.5px;
+      padding: 3px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+    .col-block ul li::before {
+      content: '▸';
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .what-you-do {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+    }
+    .what-you-do h4 { color: var(--slate); }
+    .what-you-do li::before { color: var(--slate); }
+
+    .emagetech-block {
+      background: var(--orange-light);
+      border: 1px solid var(--orange-mid);
+    }
+    .emagetech-block h4 { color: var(--orange); }
+    .emagetech-block li::before { color: var(--orange); }
+
+    /* stage colours */
+    .s1 .stage-node { background: #FFF7ED; color: var(--orange); border: 3px solid var(--orange); }
+    .s2 .stage-node { background: #EFF6FF; color: var(--blue);   border: 3px solid var(--blue); }
+    .s3 .stage-node { background: #F5F3FF; color: var(--purple); border: 3px solid var(--purple); }
+    .s4 .stage-node { background: #FDF4FF; color: #C026D3;       border: 3px solid #C026D3; }
+    .s5 .stage-node { background: #FFF1F2; color: var(--pink);   border: 3px solid var(--pink); }
+    .s6 .stage-node { background: #F0FDF4; color: var(--green);  border: 3px solid var(--green); }
+    .s7 .stage-node { background: #F0F9FF; color: #0EA5E9;       border: 3px solid #0EA5E9; }
+
+    .s1 .stage-card h2 { color: var(--orange); }
+    .s2 .stage-card h2 { color: var(--blue); }
+    .s3 .stage-card h2 { color: var(--purple); }
+    .s4 .stage-card h2 { color: #C026D3; }
+    .s5 .stage-card h2 { color: var(--pink); }
+    .s6 .stage-card h2 { color: var(--green); }
+    .s7 .stage-card h2 { color: #0EA5E9; }
+
+    /* ── ALUMNI BANNER ── */
+    .alumni-banner {
+      background: linear-gradient(135deg, var(--dark), #1E3A5F);
+      color: white;
+      border-radius: 16px;
+      padding: 32px 36px;
+      text-align: center;
+      margin-top: 12px;
+    }
+    .alumni-banner .emoji { font-size: 40px; margin-bottom: 12px; }
+    .alumni-banner h3 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    .alumni-banner p { color: #94A3B8; font-size: 15px; max-width: 480px; margin: 0 auto; }
+    .alumni-banner .cycle {
+      display: inline-block;
+      margin-top: 20px;
+      background: var(--orange);
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 24px;
+      border-radius: 100px;
+    }
+
+    /* ── SUMMARY TABLE ── */
+    .summary-section {
+      margin-top: 64px;
+    }
+    .summary-section h2 {
+      font-size: 24px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .summary-section .sub {
+      text-align: center;
+      color: var(--slate);
+      margin-bottom: 32px;
+      font-size: 15px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+    }
+    thead tr {
+      background: var(--dark);
+      color: white;
+    }
+    thead th {
+      padding: 14px 20px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #F8FAFC; }
+    tbody td {
+      padding: 14px 20px;
+      font-size: 14px;
+      vertical-align: top;
+    }
+    tbody td:first-child { font-weight: 600; white-space: nowrap; }
+    tbody td:nth-child(2) { color: var(--slate); }
+    tbody td:nth-child(3) { color: var(--orange); font-weight: 500; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 40px 24px;
+      color: #94A3B8;
+      font-size: 13px;
+    }
+    footer strong { color: var(--orange); }
+
+    @media (max-width: 640px) {
+      header h1 { font-size: 28px; }
+      .two-col { grid-template-columns: 1fr; }
+      .journey::before { left: 28px; }
+      .stage-node { width: 58px; height: 58px; font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-badge">Emagetech</div>
+  <h1>Your <span>Kubernetes</span> Career Journey</h1>
+  <p>From your first terminal command to your first DevOps paycheck — here's every step, and where we show up for you.</p>
+</header>
+
+<main>
+  <div class="journey">
+
+    <!-- STAGE 1 -->
+    <div class="stage s1">
+      <div class="stage-node">🎓<span class="step-num">Step 1</span></div>
+      <div class="stage-content">
+        <div class="stage-card">
+          <h2>Bootcamp</h2>
+          <p class="subtitle">Live sessions, recordings, labs — building your foundation</p>
+          <div class="two-col">
+            <div class="col-block what-you-do">
+              <h4>What you do</h4>
+              <ul>
+                <li>Attend live Zoom sessions</li>
+                <li>Rewatch recordings at your pace</li>
+                <li>Complete hands-on labs in the repo</li>
+                <li>Read study-ahead materials</li>
+                <li>Ask questions in Slack</li>
+              </ul>
+            </div>
+            <div class="col-block emagetech-block">
+              <h4>🟠 Emagetech provides</h4>
+              <ul>
+                <li>30 live instruction sessions</li>
+                <li>Full session recordings</li>
+                <li>Pre-built lab environments</li>
+                <li>Dedicated Slack support channel</li>
+                <li>TA office hours</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE 2 -->
+    <div class="stage s2">
+      <div class="stage-node">📝<span class="step-num">Step 2</span></div>
+      <div class="stage-content">
+        <div class="stage-card">
+          <h2>Assignments</h2>
+          <p class="subtitle">Weekly graded tasks submitted via GitHub Pull Request</p>
+          <div class="two-col">
+            <div class="col-block what-you-do">
+              <h4>What you do</h4>
+              <ul>
+                <li>Complete weekly assignment briefs</li>
+                <li>Push your work to GitHub</li>
+                <li>Open a Pull Request for review</li>
+                <li>Act on feedback and improve</li>
+              </ul>
+            </div>
+            <div class="col-block emagetech-block">
+              <h4>🟠 Emagetech provides</h4>
+              <ul>
+                <li>Detailed assignment briefs</li>
+                <li>Model reference answers</li>
+                <li>PR code review + feedback</li>
+                <li>#assignments Slack channel</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE 3 -->
+    <div class="stage s3">
+      <div class="stage-node">🔨<span class="step-num">Step 3</span></div>
+      <div class="stage-content">
+        <div class="stage-card">
+          <h2>Projects</h2>
+          <p class="subtitle">29 real-world projects — your portfolio for employers</p>
+          <div class="two-col">
+            <div class="col-block what-you-do">
+              <h4>What you do</h4>
+              <ul>
+                <li>Build across the full K8s stack</li>
+                <li>Docker → GitOps → Security</li>
+                <li>Observability → FinOps → Operators</li>
+                <li>Complete the Capstone Platform project</li>
+                <li>Show finished work on GitHub</li>
+              </ul>
+            </div>
+            <div class="col-block emagetech-block">
+              <h4>🟠 Emagetech provides</h4>
+              <ul>
+                <li>Project specs + starter code</li>
+                <li>Capstone platform project (#15)</li>
+                <li>Private GitHub repo (shareable)</li>
+                <li>Peer study groups</li>
+                <li>Troubleshooting cheatsheets</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE 4 -->
+    <div class="stage s4">
+      <div class="stage-node">🧠<span class="step-num">Step 4</span></div>
+      <div class="stage-content">
+        <div class="stage-card">
+          <h2>Interview Prep</h2>
+          <p class="subtitle">Role-specific study plans, mock interviews, resume polish</p>
+          <div class="two-col">
+            <div class="col-block what-you-do">
+              <h4>What you do</h4>
+              <ul>
+                <li>Follow your role-specific study plan</li>
+                <li>Practice mock technical interviews</li>
+                <li>Polish your resume + LinkedIn</li>
+                <li>Prep GitHub portfolio for employers</li>
+                <li>Learn offer negotiation basics</li>
+              </ul>
+            </div>
+            <div class="col-block emagetech-block">
+              <h4>🟠 Emagetech provides</h4>
+              <ul>
+                <li>Mock interview rubric</li>
+                <li>Notion study plans per role</li>
+                <li>Resume review workflow</li>
+                <li>Job search guide</li>
+                <li>Offer negotiation guide</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE 5 -->
+    <div class="stage s5">
+      <div class="stage-node">🎯<span class="step-num">Step 5</span></div>
+      <div class="stage-content">
+        <div class="stage-card">
+          <h2>The Interview</h2>
+          <p class="subtitle">Technical screens, system design, behavioral rounds</p>
+          <div class="two-col">
+            <div class="col-block what-you-do">
+              <h4>What you do</h4>
+              <ul>
+                <li>Pass recruiter / HR screens</li>
+                <li>Ace technical & live coding rounds</li>
+                <li>Walk through system design</li>
+                <li>Handle behavioral questions</li>
+                <li>Evaluate the offer + negotiate</li>
+              </ul>
+            </div>
+            <div class="col-block emagetech-block">
+              <h4>🟠 Emagetech provides</h4>
+              <ul>
+                <li>Pre-interview debrief sessions</li>
+                <li>Common K8s Q&A practice bank</li>
+                <li>Warm introductions where possible</li>
+                <li>Post-interview feedback debrief</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE 6 -->
+    <div class="stage s6">
+      <div class="stage-node">💼<span class="step-num">Step 6</span></div>
+      <div class="stage-content">
+        <div class="stage-card">
+          <h2>The Job 🎉</h2>
+          <p class="subtitle">First DevOps / Platform Engineering / Cloud role — you earned it</p>
+          <div class="two-col">
+            <div class="col-block what-you-do">
+              <h4>What you do</h4>
+              <ul>
+                <li>Accept your offer</li>
+                <li>Onboard to your new team</li>
+                <li>Apply everything from the cohort</li>
+                <li>Negotiate salary + benefits</li>
+              </ul>
+            </div>
+            <div class="col-block emagetech-block">
+              <h4>🟠 Emagetech provides</h4>
+              <ul>
+                <li>Placement tracking + celebration</li>
+                <li>Salary negotiation support</li>
+                <li>Cohort alumni peer network</li>
+                <li>Continued Slack community access</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE 7 -->
+    <div class="stage s7">
+      <div class="stage-node">🚀<span class="step-num">Step 7</span></div>
+      <div class="stage-content">
+        <div class="stage-card">
+          <h2>On-the-Job Support</h2>
+          <p class="subtitle">We don't disappear when you get hired</p>
+          <div class="two-col">
+            <div class="col-block what-you-do">
+              <h4>What you do</h4>
+              <ul>
+                <li>Ramp up in your first 30-60-90 days</li>
+                <li>Apply K8s skills in production</li>
+                <li>Grow toward senior / lead roles</li>
+                <li>Stay connected to the community</li>
+              </ul>
+            </div>
+            <div class="col-block emagetech-block">
+              <h4>🟠 Emagetech provides</h4>
+              <ul>
+                <li>30-60-90 day check-ins</li>
+                <li>"Stuck at work?" help desk</li>
+                <li>Advanced cohort tracks</li>
+                <li>Lifetime Slack community access</li>
+                <li>Alumni referral network</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /journey -->
+
+  <!-- ALUMNI BANNER -->
+  <div class="alumni-banner">
+    <div class="emoji">🔄</div>
+    <h3>Become an Alumni Mentor</h3>
+    <p>Once you're placed, you have the option to mentor the next cohort — giving back the same support that got you here.</p>
+    <div class="cycle">Pay it forward → Mentor the next cohort</div>
+  </div>
+
+  <!-- SUMMARY TABLE -->
+  <div class="summary-section">
+    <h2>Quick Reference</h2>
+    <p class="sub">Where Emagetech shows up at every stage</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Stage</th>
+          <th>What's happening</th>
+          <th>Emagetech's role</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>🎓 Bootcamp</td>
+          <td>Live learning, labs, recordings</td>
+          <td>Instruction, environments, TA support</td>
+        </tr>
+        <tr>
+          <td>📝 Assignments</td>
+          <td>Weekly graded GitHub PRs</td>
+          <td>Briefs, model answers, code review</td>
+        </tr>
+        <tr>
+          <td>🔨 Projects</td>
+          <td>Portfolio-ready real-world builds</td>
+          <td>Specs, capstone, peer groups, repo</td>
+        </tr>
+        <tr>
+          <td>🧠 Interview Prep</td>
+          <td>Study plans, resume, mock interviews</td>
+          <td>Rubrics, Notion plans, resume review</td>
+        </tr>
+        <tr>
+          <td>🎯 The Interview</td>
+          <td>Technical + behavioral rounds</td>
+          <td>Debrief, practice Q&A, warm intros</td>
+        </tr>
+        <tr>
+          <td>💼 The Job</td>
+          <td>Accepting offer, onboarding</td>
+          <td>Placement tracking, negotiation help</td>
+        </tr>
+        <tr>
+          <td>🚀 On the Job</td>
+          <td>First 90 days and beyond</td>
+          <td>Check-ins, help desk, advanced tracks</td>
+        </tr>
+        <tr>
+          <td>🔄 Alumni</td>
+          <td>Giving back, growing network</td>
+          <td>Mentorship pipeline, referrals</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer>
+  <p>Made with ❤️ by <strong>Emagetech</strong> · Kubernetes January 2026 Cohort</p>
+</footer>
+
+</body>
+</html>
