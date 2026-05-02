@@ -1,16 +1,25 @@
 # Kubernetes January 2026 Cohort
 
-Welcome to the official repository for the **Kubernetes January 2026 Cohort** by Emagetech. This repo contains all class materials, recordings, resources, projects, and foundational tutorials you need throughout the program.
+Welcome to the official repository for the **Kubernetes January 2026 Cohort** by Emagetech. This repo contains all class materials, recordings, resources, projects, assignments, and student support guides you need throughout the program.
+
+> 🗺️ **New here?** Start with the [Student Journey](./student-journey.pdf) — a one-page overview of every stage from bootcamp to job placement, and where Emagetech supports you along the way.
 
 ---
 
 ## 📁 Repository Structure
 
 ```
-├── k8s-prereqs/              # Pre-requisite phase — Linux, Cloud Computing, foundational sessions
-│   └── recordings.md         # All Zoom links and recordings from the pre-req phase
-│
 ├── class-materials/          # Main Kubernetes class content (slides, labs, assignments)
+│   └── assignments/          # Assignment briefs + SUBMISSION-GUIDE.md
+│
+├── submissions/              # Reference submissions (model answers for students)
+│   └── assignment-01/        # Model answer for Assignment 01
+│
+├── projects/                 # 29 hands-on projects across 3 phases (Beginner → Senior Track)
+│
+├── student-success/          # Accountability, office hours, mock interviews, job search, placement
+│
+├── k8s-prereqs/              # Pre-requisite phase — Linux, Cloud Computing, foundational sessions
 │
 ├── study-ahead-materials/    # Self-study topics to get ahead — core K8s concepts
 │
@@ -18,9 +27,7 @@ Welcome to the official repository for the **Kubernetes January 2026 Cohort** by
 │
 ├── git-fundamentals/         # Beginner Git → GitOps with ArgoCD (8 tutorials)
 │
-├── projects/                 # 29 hands-on projects across 3 phases (Beginner → Senior Track)
-│
-├── student-success/          # Accountability, office hours, mock interviews, job search, placement
+├── student-journey.pdf       # 📄 One-page visual roadmap: Bootcamp → Job → Alumni
 │
 └── TUTORIALS.md              # Curated tutorials and external learning resources
 ```
@@ -32,15 +39,46 @@ Welcome to the official repository for the **Kubernetes January 2026 Cohort** by
 1. **Brand new to tech?** Start with [`network-fundamentals/`](./network-fundamentals/) and [`git-fundamentals/`](./git-fundamentals/) — no background required
 2. **New to the cohort?** Check `k8s-prereqs/recordings.md` to catch up on pre-req sessions
 3. **Kubernetes class started?** Head to `class-materials/` for slides, labs, and assignments
-4. **Want to get ahead?** Browse `study-ahead-materials/` for self-paced deep dives
-5. **Ready to build?** Dive into [`projects/`](./projects/) — 15 real-world projects from beginner to capstone
+4. **Ready for assignments?** Read the [Submission Guide](./class-materials/assignments/SUBMISSION-GUIDE.md) before you start
+5. **Want to see what a great submission looks like?** Check the [Assignment 01 Reference Answer](./submissions/assignment-01/assignment-01-reference.md)
+6. **Want to get ahead?** Browse `study-ahead-materials/` for self-paced deep dives
+7. **Ready to build?** Dive into [`projects/`](./projects/) — 29 real-world projects from beginner to capstone
+
+---
+
+## 📬 Assignments
+
+Assignments are weekly graded tasks that reinforce what you learn in each session. They are submitted from **your own public GitHub repo** via a DM to a TA — not as PRs to this repo.
+
+| Resource | Link |
+|----------|------|
+| 📋 All assignment briefs | [`class-materials/assignments/`](./class-materials/assignments/) |
+| 📖 How to submit (read this first) | [`SUBMISSION-GUIDE.md`](./class-materials/assignments/SUBMISSION-GUIDE.md) |
+| ✅ Assignment 01 model answer | [`submissions/assignment-01/assignment-01-reference.md`](./submissions/assignment-01/assignment-01-reference.md) |
+
+### Current Assignments
+
+| # | Assignment | Covers | Brief |
+|---|------------|--------|-------|
+| 01 | CLI Essentials & Docker Commands | Sessions 1–2 | [View](./class-materials/assignments/01-cli-and-docker-commands.md) |
+| 02 | Running Containers & Images | Sessions 3–4 | [View](./class-materials/assignments/02-running-containers-and-images.md) |
+
+> 📌 **First time submitting?** Read the [Submission Guide](./class-materials/assignments/SUBMISSION-GUIDE.md) and review the [model reference answer](./submissions/assignment-01/assignment-01-reference.md) to understand the expected standard before you start.
+
+---
+
+## 🗺️ Student Journey
+
+Download the one-page visual roadmap showing every stage of the cohort and where Emagetech supports you:
+
+> 📄 **[student-journey.pdf](./student-journey.pdf)** — Bootcamp → Assignments → Projects → Interview Prep → The Interview → The Job → On-the-Job Support → Alumni
 
 ---
 
 ## 📚 Sections
 
 ### [network-fundamentals/](./network-fundamentals/)
-A beginner-friendly, zero-assumption path through networking — from "what is a network?" all the way to Kubernetes Pod networking, Network Policies, and Ingress. If you have never set up a server before, start here.
+A beginner-friendly, zero-assumption path through networking — from "what is a network?" all the way to Kubernetes Pod networking, Network Policies, and Ingress.
 
 | # | Tutorial | Topic |
 |---|----------|-------|
@@ -56,7 +94,7 @@ A beginner-friendly, zero-assumption path through networking — from "what is a
 ---
 
 ### [git-fundamentals/](./git-fundamentals/)
-Start with zero Git knowledge and finish understanding GitOps, ArgoCD, and the branching strategies used by real engineering teams. Every tutorial maps Git concepts directly to how they are used in Kubernetes.
+Start with zero Git knowledge and finish understanding GitOps, ArgoCD, and the branching strategies used by real engineering teams.
 
 | # | Tutorial | Topic |
 |---|----------|-------|
@@ -72,7 +110,7 @@ Start with zero Git knowledge and finish understanding GitOps, ArgoCD, and the b
 ---
 
 ### [projects/](./projects/)
-15 hands-on projects that mirror what engineers actually build on the job. Work through them in order — each phase builds on the last.
+29 hands-on projects that mirror what engineers actually build on the job. Work through them in order — each phase builds on the last.
 
 #### 🟢 Phase 1 — Beginner (Individual)
 | # | Project | What You Build |
@@ -100,9 +138,6 @@ Start with zero Git knowledge and finish understanding GitOps, ArgoCD, and the b
 | 13 | [Cluster Failure Runbooks](./projects/13-failure-runbook/) | 5 outage simulations, RCA docs, SRE-ready runbooks |
 | 14 | [AI Workload on Kubernetes](./projects/14-ai-workload-kubernetes/) | Ollama LLM + Open WebUI on K8s with GPU support |
 | 15 | [Full Stack Capstone](./projects/15-capstone-platform/) | Everything wired together — your portfolio piece |
-
----
-
 
 #### 🔴 Senior Track — Cluster Infrastructure
 | # | Project | What You Build |
@@ -142,8 +177,6 @@ Start with zero Git knowledge and finish understanding GitOps, ArgoCD, and the b
 
 ## 🗺️ Seniority Path
 
-The projects are designed to build on each other. Follow this path based on where you are:
-
 ```
 🟢 JUNIOR (Projects 1–4)
    Solid fundamentals: containers, raw YAML, RBAC, self-healing
@@ -166,8 +199,7 @@ The projects are designed to build on each other. Follow this path based on wher
    Can speak at the level of a Staff/Principal engineer
 ```
 
-**You do not need to complete all 28 projects.** The first 15 make you job-ready. Projects 16–29 make you dangerous.
-
+**You do not need to complete all 29 projects.** The first 15 make you job-ready. Projects 16–29 make you dangerous.
 
 ---
 
@@ -193,178 +225,37 @@ Curated list of external tutorials, YouTube videos, and resources recommended by
 | Kubernetes Kickoff | Apr 16, 2026 @ 6PM CST | Zoom |
 | Kubernetes Main Class | Apr 2026 onwards | Zoom |
 
----
+**TA Office Hours (drop-in Zoom):**
 
+| Session | Day | Time |
+|---------|-----|------|
+| Primary | Tuesday | 7:00 PM CST |
+| Secondary | Saturday | 10:00 AM CST |
 
----
-
-## 🎓 The Complete Student Journey
-
-This is your roadmap from Day 1 to Day 1 of your new job. Every step is supported.
-
-```mermaid
-flowchart TD
-    A([🚀 Student Joins Cohort]) --> B
-
-    subgraph FOUNDATION ["📚 Phase 0 — Foundation  (Weeks 1–2)"]
-        B[Network Fundamentals
-Tutorials 01–08] --> C[Git Fundamentals
-Tutorials 01–08]
-        C --> D[Pre-Req Recordings
-Linux · Cloud · CLI tools]
-        D --> E[Run setup.sh
-Install all tooling]
-    end
-
-    E --> F
-
-    subgraph CLASS ["🖥️ Phase 1 — The Class  (Sessions 11–30)"]
-        F[Kickoff Session
-Intros + Curriculum Overview] --> G
-        G[Sessions 11–20
-Pods · RBAC · Networking
-Storage · Controllers · Helm] --> H
-        H[Sessions 21–30
-ArgoCD · Istio · Kyverno
-Observability · CI/CD · Day 2 Ops] --> I
-        I[Weekly Labs
-20 Hands-On Labs
-One per session]
-    end
-
-    I --> J
-
-    subgraph PROJECTS ["🔨 Phase 2 — Projects  (Ongoing during + after class)"]
-        J[🟢 Junior 1–4
-Individual
-Containerize · YAML · RBAC · HPA] --> K
-        K[🟡 Mid-Level 5–10
-Pairs
-GitOps · Helm · Secrets · Observability
-Zero-Downtime · Policy] --> L
-        L[🔴 Senior Phase 1 — 11–15
-Teams of 2–3
-NeuVector · IDP · Runbooks · AI · Capstone] --> M
-        M[🔴 Senior Phase 2 — 16–21
-Terraform · Upgrades · Multi-Cluster
-Istio · Operator · Webhook] --> N
-        N[🔴 Senior Phase 3 — 22–28
-FinOps · Load Testing · DR
-CIS · Cilium · SLOs · vCluster]
-    end
-
-    N --> O
-
-    subgraph CAREER ["💼 Phase 3 — Career Prep  (Final 4 weeks)"]
-        O[Resume Workshop
-career/resume-guide.md
-Bullet points · Projects section
-GitHub profile] --> P
-        P[Interview Prep
-career/interview-questions.md
-Questions with model answers
-Technical + Behavioral] --> Q
-        Q[Portfolio Polish
-career/portfolio-guide.md
-Pin repos · Write READMEs
-Practice the 3-min walkthrough] --> R
-        R[Offer & Negotiation Help
-career/job-search-strategy.md
-Counter-offer strategy
-Equity · Remote · Start date]
-    end
-
-    R --> S
-
-    subgraph HUNT ["🔍 Phase 4 — Job Search"]
-        S[Apply & Network
-career/job-search-strategy.md
-CNCF job board · LinkedIn
-Cohort referrals] --> T
-        T[Recruiter Screens
-30-min phone calls
-Tech stack questions
-Salary range discussion] --> U
-        U[Technical Interviews
-Live K8s debugging
-System design
-Behavioral STAR answers] --> V
-        V[Offer & Negotiation
-Salary · Equity · Remote
-Always counter-offer]
-    end
-
-    V --> W
-
-    subgraph PLACEMENT ["🏆 Phase 5 — Job Placement"]
-        W([✅ Offer Accepted!
-Kubernetes Engineer Role]) --> X
-        X[Emagetech Reference
-Kenna + TAs as references
-LinkedIn endorsements] --> Y
-        Y[Alumni Network
-Connect classmates
-Refer each other
-Share job openings]
-    end
-
-    Y --> Z
-
-    subgraph ONGOING ["🔄 Phase 6 — Ongoing Support"]
-        Z[Slack Channel
-Forever access
-Questions · Resources
-Job postings] --> AA
-        AA[CKA Study Support
-Certification prep
-Exam tips from alumni
-Study groups] --> BB
-        BB[Alumni Hall of Fame
-Share your win
-Inspire next cohort
-Build your brand]
-    end
-
-    BB --> CC([🎯 Senior Engineer
-Continue Projects 16–28
-Build. Grow. Mentor.])
-
-    style A fill:#2ea44f,color:#fff
-    style FOUNDATION fill:#f0f9ff,stroke:#0284c7
-    style CLASS fill:#fefce8,stroke:#ca8a04
-    style PROJECTS fill:#fff7ed,stroke:#ea580c
-    style CAREER fill:#fdf4ff,stroke:#9333ea
-    style HUNT fill:#f0fdf4,stroke:#16a34a
-    style PLACEMENT fill:#eff6ff,stroke:#2563eb
-    style ONGOING fill:#fef2f2,stroke:#dc2626
-    style CC fill:#7c3aed,color:#fff
-```
+Zoom links posted in `#kubernetes-january-2026-cohort` at the start of each session.
 
 ---
 
 ## 📍 Where Are You Right Now?
-
-Use this to find your entry point:
 
 | Your Situation | Start Here |
 |----------------|-----------|
 | 🆕 Brand new to tech | [network-fundamentals/01](./network-fundamentals/01-what-is-a-network.md) |
 | Know basic Linux, new to K8s | [k8s-prereqs/recordings.md](./k8s-prereqs/recordings.md) |
 | Watched pre-req sessions | [class-materials/](./class-materials/) |
+| Starting your first assignment | [SUBMISSION-GUIDE.md](./class-materials/assignments/SUBMISSION-GUIDE.md) |
 | In the class, want to get ahead | [projects/01](./projects/01-containerize-multi-tier-app/) |
-| Finished class, job hunting | [career/resume-guide.md](./career/resume-guide.md) |
+| Finished class, job hunting | [student-success/job-search-guide.md](./student-success/job-search-guide.md) |
 | Placed, want senior level | [projects/16](./projects/16-cluster-provisioning-terraform/) |
 
 ---
 
-
 ## 🤝 Need Help?
 
-- Drop a message in the `#kubernetes-january-2026-cohort` Slack channel
-- Reach out to your Teaching Assistants
+- Drop a message in the **`#kubernetes-january-2026-cohort`** Slack channel
+- Reach out to your Teaching Assistants (office hours: Tue 7PM + Sat 10AM CST)
 - Contact Kenna directly at admin@emagegroup.net
 
 ---
 
-*Last updated: 2026-04-15 | Emagetech*
-
+*Last updated: 2026-05-02 | Emagetech*
