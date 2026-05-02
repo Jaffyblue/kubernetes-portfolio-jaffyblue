@@ -256,6 +256,18 @@ spec:
 
 ---
 
+## Common Pitfalls
+
+| Pitfall | What Happens | Fix |
+|---------|--------------|-----|
+| maxUnavailable=0 + maxSurge=0 | Deployment stuck — no pods can be removed or added | Set at least one to a non-zero value |
+| Job backoffLimit exhausted silently | Job marked Failed, no obvious alert | Monitor Job status with `kubectl get jobs`, set alerts on failed jobs |
+| CronJob concurrencyPolicy misunderstanding | Multiple instances running in parallel | Set `concurrencyPolicy: Forbid` or `Replace` if overlap is unwanted |
+| DaemonSet not scheduling on tainted nodes | Pods missing from tainted nodes | Add matching `tolerations` to the DaemonSet spec |
+| Editing a Deployment but forgetting to trigger rollout | ReplicaSet unchanged, old pods running | Use `kubectl rollout restart` or change pod template (labels, env) |
+
+---
+
 ## Key Takeaways
 
 - **Deployments** manage ReplicaSets, which manage Pods. Old ReplicaSets are kept at 0 replicas so you can roll back instantly.

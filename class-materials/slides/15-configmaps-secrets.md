@@ -248,6 +248,18 @@ containers:
 
 ---
 
+## Common Pitfalls
+
+| Pitfall | What Happens | Fix |
+|---------|--------------|-----|
+| Env vars from ConfigMap don't update without restart | Pod keeps old values | Use volume mounts (auto-refresh) or Reloader (Session 19) |
+| Secret base64 double-encoding | Garbled values | Use `stringData` (plain text) instead of `data` (base64) |
+| Exceeding 1MiB ConfigMap size limit | API rejects creation | Split into multiple ConfigMaps or use a volume mount from external storage |
+| Forgetting to create Secret before the Pod | Pod stuck in `CreateContainerConfigError` | Create Secrets before deploying Pods, or use `optional: true` |
+| Mounting Secret as env vs volume | Env vars visible in `kubectl describe`, less secure | Prefer volume mounts for sensitive data — not shown in pod spec |
+
+---
+
 ## Key Takeaways
 
 - **ConfigMaps** decouple non-sensitive configuration from your container image — change config without rebuilding the image.

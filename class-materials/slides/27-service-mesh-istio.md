@@ -1,5 +1,7 @@
 # Session 27 — Service Mesh: Istio
 
+> **Related Sessions:** Session 17 (Kubernetes networking fundamentals), Session 25b (distributed tracing)
+
 ---
 
 ## Service Mesh
@@ -276,19 +278,20 @@ Built-in observability through Envoy sidecars:
 
 ---
 
-## When to Use (and When Not to Use) a Service Mesh
+## When to Adopt a Service Mesh
 
-**Use when:**
-- Many microservices communicating over the network
-- Need for mTLS without application changes
-- Complex traffic routing (canary, A/B, fault injection)
-- Regulatory requirement for encryption in transit
+Use the following decision matrix to evaluate whether a service mesh is the right choice for your environment:
 
-**Don't use when:**
-- Small number of services
-- Monolithic application
-- Team lacks operational capacity for the added complexity
-- Latency requirements are extremely tight
+| Factor | Adopt Service Mesh | Skip / Defer |
+| ------ | ----------------- | ------------ |
+| Service count | > 10 services with inter-service calls | < 5 services, mostly independent |
+| Security requirement | Regulatory mandate for mTLS in transit | Internal-only traffic, no compliance driver |
+| Traffic management | Need canary, A/B, fault injection | Simple blue/green via Deployment strategy |
+| Team maturity | Dedicated platform team, strong K8s experience | Small team still learning K8s fundamentals |
+| Latency budget | Can absorb ~2-5ms per hop | Sub-millisecond requirements |
+| Alternative available | No — need mesh-level features | Yes — NetworkPolicy + Ingress suffice |
+
+> **Note:** If your primary motivation is mTLS alone, consider Cilium's mutual authentication (no sidecar overhead) as a lighter alternative before committing to a full mesh.
 
 ---
 

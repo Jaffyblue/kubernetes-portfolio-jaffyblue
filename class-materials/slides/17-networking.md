@@ -1,5 +1,7 @@
 # Session 17 — Networking
 
+> **Related Sessions:** Session 18 (Ingress & Gateway API), Session 27 (Istio service mesh)
+
 ---
 
 ## Networking - Pod/Cluster Communication
@@ -274,6 +276,18 @@ spec:
 ```
 
 > To label a namespace: `kubectl label namespace frontend-ns team=frontend`
+
+---
+
+## Common Pitfalls
+
+| Pitfall | What Happens | Fix |
+|---------|--------------|-----|
+| Service selector doesn't match pod labels | Service has 0 endpoints, traffic fails | Verify with `kubectl get endpoints <svc>` — labels must match exactly |
+| Headless Service confusion | No cluster IP, DNS returns pod IPs directly | This is correct for StatefulSets — use `clusterIP: None` intentionally |
+| NodePort blocked by firewall | External traffic can't reach the Service | Open the NodePort range (30000-32767) in cloud firewall rules |
+| NetworkPolicy default deny blocks everything | All pods lose connectivity including DNS | Add an explicit allow rule for DNS egress (port 53, kube-system) |
+| Cross-namespace Service DNS format wrong | DNS lookup fails | Use `<svc>.<namespace>.svc.cluster.local` for cross-namespace calls |
 
 ---
 
