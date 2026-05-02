@@ -148,6 +148,7 @@ gcloud-health-check
 In the lab directory, create a minimal Dockerfile:
 
 ```bash
+mkdir -p /tmp/lab-dockerfile
 cat > /tmp/lab-dockerfile/Dockerfile << 'EOF'
 FROM nginx:1.25-alpine
 

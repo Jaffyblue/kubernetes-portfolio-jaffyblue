@@ -1,5 +1,7 @@
 # Session 20 — Storage
 
+> **Related Sessions:** Session 14 (pod lifecycle — resource requests), Session 16 (StatefulSet volumeClaimTemplates)
+
 ---
 
 ## Storage Overview
@@ -179,6 +181,92 @@ spec:
 - When a StatefulSet pod is deleted and recreated, it reattaches to the same PVC
 - PVCs are NOT deleted when the StatefulSet is scaled down (data is preserved)
 - Manual cleanup required: `kubectl delete pvc <name>`
+
+---
+
+## Ephemeral Volumes
+
+Not every volume needs to outlive the pod. Kubernetes provides several ephemeral volume types for scratch data, configuration injection, and inter-container communication.
+
+**`emptyDir`** — created when a pod is assigned to a node, deleted when the pod is removed:
+- Shared data between init containers and app containers (e.g., init container downloads assets, app container serves them)
+- Scratch space for sorting, processing, or caching
+- `medium: ""` (default) — backed by the node's disk
+- `medium: "Memory"` — backed by tmpfs (RAM); fast but counts against the container's memory limit
+
+**`configMap` and `secret` as volume types:**
+- Mount a ConfigMap or Secret as files inside the pod
+- Updates to the ConfigMap/Secret propagate to the mounted files (eventually, not instantly)
+- See **Session 15** for detailed coverage of ConfigMaps and Secrets
+
+**`projected` volumes** — combine multiple sources into a single mount point:
+- Sources: `configMap`, `secret`, `downwardAPI`, `serviceAccountToken`
+- Useful when a single directory needs files from several origins (e.g., app config + TLS cert + pod metadata)
+- Every pod already uses a projected volume — the service account token mounted at `/var/run/secrets/kubernetes.io/serviceaccount`
+
+---
+
+## CSI (Container Storage Interface)
+
+CSI is a standard interface between Kubernetes and storage providers — the same idea as CNI for networking. Before CSI, storage drivers were compiled into the Kubernetes binary ("in-tree"); CSI moves them out-of-tree so vendors can release independently.
+
+**How CSI drivers work:**
+- **Node plugin** — a DaemonSet running on every node; handles mounting/unmounting volumes on the local node
+- **Controller plugin** — a Deployment (typically 1-2 replicas); handles provisioning, snapshotting, and attaching volumes at the cluster level
+- Both components register with the kubelet and the Kubernetes API via the CSI socket
+
+**Listing installed CSI drivers:**
+```bash
+kubectl get csidrivers
+```
+
+**Common CSI drivers:**
+
+| Driver | Provisioner Name | Platform |
+|--------|-----------------|----------|
+| GCE Persistent Disk | `pd.csi.storage.gke.io` | GKE |
+| EBS CSI | `ebs.csi.aws.com` | EKS |
+| Azure Disk CSI | `disk.csi.azure.com` | AKS |
+| Longhorn | `driver.longhorn.io` | Any (self-managed) |
+| Rook-Ceph | `rook-ceph.rbd.csi.ceph.com` | Any (self-managed) |
+
+**Connection to StorageClass:** the `provisioner` field in a StorageClass names the CSI driver that will handle volume creation. When you write `provisioner: pd.csi.storage.gke.io`, Kubernetes delegates all storage operations to the GCE PD CSI driver.
+
+---
+
+## Common Pitfalls
+
+| Pitfall | Symptom | Fix |
+|---------|---------|-----|
+| PVC stuck in Pending — no matching PV or StorageClass | PVC stays in `Pending` state indefinitely | Run `kubectl describe pvc <name>` and check events; verify the StorageClass exists (`kubectl get sc`) and matches the PVC's `storageClassName` |
+| Cross-zone volume attachment failure | Pod fails to start with `Multi-Attach error` or attachment timeout; PV is in zone-a but pod scheduled in zone-b | Set `volumeBindingMode: WaitForFirstConsumer` on the StorageClass so the PV is provisioned in the same zone as the pod |
+| StatefulSet PVC orphans accumulating cost | After scaling down a StatefulSet, unused PVCs and their underlying disks remain and incur charges | Manually delete orphaned PVCs, or use `persistentVolumeClaimRetentionPolicy` (stable in v1.27+) to automate cleanup on scale-down or deletion |
+| Trying to use RWX with block storage (GCE PD, EBS) | PVC creation or pod mount fails because the driver does not support `ReadWriteMany` | Use a file-based backend for RWX: Filestore (GKE), EFS (EKS), or Azure Files (AKS) |
+| Volume expansion requires pod restart | PVC `spec.resources.requests.storage` is updated but the pod still sees the old size | Restart the pod so the kubelet performs the filesystem resize on mount; some CSI drivers support online expansion without a restart — check driver documentation |
+
+---
+
+## Troubleshooting Storage
+
+**Key diagnostic commands:**
+```bash
+# Inspect PVC events (most useful starting point)
+kubectl describe pvc <name>
+
+# List all PVs and their status / bound PVC
+kubectl get pv
+
+# Filter events for provisioning failures
+kubectl get events --field-selector reason=ProvisioningFailed
+```
+
+**Check CSI driver pod logs** when provisioning or attachment fails:
+```bash
+kubectl logs -n kube-system -l app=csi-driver --tail=50
+```
+Adjust the label selector to match your driver (e.g., `app.kubernetes.io/name=gcp-compute-persistent-disk-csi-driver` on GKE).
+
+**Cross-reference:** See **Session 22** for the general Kubernetes troubleshooting methodology — the same describe-events-logs pattern applies to storage debugging.
 
 ---
 

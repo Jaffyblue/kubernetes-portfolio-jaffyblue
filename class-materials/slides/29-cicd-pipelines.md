@@ -1,5 +1,7 @@
 # Session 29 — CI/CD Pipelines for Kubernetes
 
+> **Related Sessions:** Session 26 (ArgoCD GitOps), Session 28 (DevSecOps & policy enforcement)
+
 ---
 
 ## CI/CD Overview

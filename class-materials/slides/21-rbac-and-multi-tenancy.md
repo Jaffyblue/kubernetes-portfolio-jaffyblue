@@ -285,6 +285,18 @@ spec:
 
 ---
 
+## Common Pitfalls
+
+| Pitfall | What Happens | Fix |
+|---------|--------------|-----|
+| ClusterRole vs Role confusion | ClusterRole grants cluster-wide, Role is namespace-scoped | Use Role for namespace resources, ClusterRole only for cluster-wide |
+| RoleBinding referencing a ClusterRole | Valid but surprising — grants ClusterRole permissions scoped to one namespace | This is intentional — useful for reusable permission sets |
+| ServiceAccount token not auto-mounted | Pod can't authenticate to API server | Check `automountServiceAccountToken` on both SA and Pod spec |
+| ResourceQuota blocking pod creation | Pods rejected with no obvious error | When quota is active, ALL pods must specify resource requests |
+| Forgetting to bind Role to ServiceAccount | SA has no permissions despite Role existing | Create a RoleBinding that maps the Role to the ServiceAccount |
+
+---
+
 ## Key Takeaways
 
 - Namespaces provide soft isolation — they are not a security boundary by themselves; combine them with RBAC, NetworkPolicies, and ResourceQuotas

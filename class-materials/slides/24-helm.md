@@ -251,6 +251,85 @@ The `include "mychart.fullname" .` call invokes the helper defined in `_helpers.
 
 ---
 
+## Template Control Flow — Practical Examples
+
+**a) Conditional block — only create an Ingress when enabled:**
+```yaml
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "mychart.fullname" . }}
+spec:
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "mychart.fullname" . }}
+                port:
+                  number: {{ .Values.service.port }}
+{{- end }}
+```
+
+**b) Range — iterating over environment variables:**
+```yaml
+env:
+{{- range .Values.env }}
+  - name: {{ .name }}
+    value: {{ .value | quote }}
+{{- end }}
+```
+
+**c) With — scoping to avoid repeated paths:**
+```yaml
+{{- with .Values.nodeSelector }}
+nodeSelector:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+```
+
+**d) Default values — fall back when a value is not set:**
+```yaml
+type: {{ default "ClusterIP" .Values.service.type }}
+```
+
+---
+
+## Named Templates (_helpers.tpl)
+
+A minimal `_helpers.tpl` with two common named templates:
+
+```yaml
+# templates/_helpers.tpl
+
+{{- define "mychart.fullname" -}}
+{{ .Release.Name }}-{{ .Chart.Name }}
+{{- end }}
+
+{{- define "mychart.labels" -}}
+app.kubernetes.io/name: {{ .Chart.Name }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+{{- end }}
+```
+
+Calling named templates from any manifest:
+```yaml
+metadata:
+  name: {{ include "mychart.fullname" . }}
+  labels:
+    {{- include "mychart.labels" . | nindent 4 }}
+```
+
+`include` renders the named template and returns its output as a string. Piping through `| nindent 4` adds a newline and indents every line by four spaces — essential for producing valid YAML. Named templates prevent copy-paste drift: change the label set in one place and every template that calls `include` picks it up automatically.
+
+---
+
 ## Lifecycle Hooks
 
 Helm releases go through multiple phases: install, upgrade, rollback, delete.
@@ -295,6 +374,18 @@ releases:
     values:
       - values/external-dns.yaml
 ```
+
+---
+
+## Common Pitfalls
+
+| Pitfall | What Happens | Fix |
+|---------|--------------|-----|
+| `--set tag=1.0` treated as float | Image tag becomes `1` instead of `"1.0"` | Use `--set-string tag=1.0` or quote in values file |
+| Values file indentation errors | Template renders incorrect YAML | Use `helm template` to preview output before installing |
+| Forgotten `helm dependency update` | Subcharts missing, install fails | Run `helm dependency update` after modifying `Chart.yaml` dependencies |
+| Hook resources not cleaned up | Old hook Jobs/Pods accumulate | Add `helm.sh/hook-delete-policy: hook-succeeded` annotation |
+| Release stuck in `pending-upgrade` | Helm refuses to upgrade or rollback | Use `helm rollback <release> <revision>` or `helm uninstall` and reinstall |
 
 ---
 

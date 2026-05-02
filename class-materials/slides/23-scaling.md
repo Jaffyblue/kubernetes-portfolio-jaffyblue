@@ -1,5 +1,7 @@
 # Session 23 — Scaling: Pods & Nodes
 
+> **Related Sessions:** Session 14 (resource requests/limits & QoS), Session 25a (Prometheus metrics for HPA)
+
 ---
 
 ## Autoscaling Dimensions
@@ -232,6 +234,18 @@ This ensures pods are spread evenly across availability zones (hard) and across 
 - System-critical pods use built-in priority classes:
   - `system-cluster-critical`
   - `system-node-critical`
+
+---
+
+## Common Pitfalls
+
+| Pitfall | What Happens | Fix |
+|---------|--------------|-----|
+| HPA thrashing (rapid scale up/down) | Unstable replica count, pod churn | Tune `stabilizationWindowSeconds` in `behavior` (default: 300s for scale-down) |
+| Metrics Server not installed | HPA shows `<unknown>` for CPU/memory | Install Metrics Server (default on GKE, may need install elsewhere) |
+| VPA and HPA on the same resource (CPU) | Conflicting autoscaling decisions | Use VPA for memory only, HPA for CPU — or use Multidimensional Pod Autoscaling |
+| Cluster Autoscaler can't scale due to PDB | Pending pods stuck, no new nodes | Review PDB settings — CA respects PDBs during scale-down |
+| Node affinity preventing scheduling | Pods stuck Pending despite available capacity | Check `nodeSelector` and `affinity` rules match actual node labels |
 
 ---
 

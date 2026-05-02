@@ -18,6 +18,7 @@ cert-manager is a Kubernetes controller that automates TLS certificate managemen
 - A running GKE cluster with kubectl configured
 - A registered domain name with Cloud DNS managing it
 - GCP service account with `roles/dns.admin` on project `cluster-dreams`
+- Cluster-admin permissions (required for ClusterIssuer creation and cert-manager configuration)
 
 ### Verify cert-manager is installed
 

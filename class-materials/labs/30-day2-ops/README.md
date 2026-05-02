@@ -25,6 +25,7 @@ You will:
 - kubectl configured for `cluster-dreams` in `us-central1`
 - Velero installed in the `velero` namespace (verify below)
 - `velero` CLI installed locally
+- Cluster-admin permissions (required for Velero operations, PDB testing, and node drain)
 
 ### Verify Velero is installed
 

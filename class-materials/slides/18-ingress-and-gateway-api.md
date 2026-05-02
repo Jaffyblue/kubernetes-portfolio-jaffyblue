@@ -130,7 +130,7 @@ The evolution of Kubernetes Ingress — a collection of CRDs designed to model s
 
 **Why Gateway API?**
 - Ingress limitations: single resource, controller-specific annotations, no TCP/UDP support
-- Gateway API graduated to GA (v1.0) — officially recommended by the Kubernetes project
+- Gateway API graduated to GA (v1.0 in October 2023, now v1.2+) — officially recommended by the Kubernetes project as the successor to Ingress
 
 **Key Design Principles:**
 - **Role-oriented:** Infrastructure Provider → Cluster Operator → Application Developer
@@ -186,7 +186,7 @@ The Ingress model collapses infrastructure, routing, and service concerns into a
 - Attaches to a Gateway via `parentRefs`
 
 **Other Route Types:**
-- GRPCRoute — gRPC-specific routing
+- GRPCRoute — gRPC-specific routing (GA in Gateway API v1.2)
 - TCPRoute / UDPRoute / TLSRoute — L4 routing
 
 ---
@@ -313,6 +313,18 @@ This lets `team-a`'s HTTPRoutes reference Services in `shared-services`, while t
 **Both can coexist in the same cluster.** Most Ingress controllers now also support Gateway API.
 
 **Recommendation:** Use Gateway API for new projects.
+
+---
+
+## Common Pitfalls
+
+| Pitfall | What Happens | Fix |
+|---------|--------------|-----|
+| Missing IngressClass annotation/field | Ingress controller ignores the resource | Set `ingressClassName` field or `kubernetes.io/ingress.class` annotation |
+| TLS Secret in wrong namespace | TLS termination fails, cert not found | Secret must be in the same namespace as the Ingress resource |
+| Path type `Prefix` matching more than expected | `/api` also matches `/api-docs`, `/api-v2` | Use `Exact` for precise matching or be aware of prefix semantics |
+| Gateway API ReferenceGrant missing | Cross-namespace route rejected | Create a ReferenceGrant in the target namespace allowing the source |
+| Forgetting to install Gateway API CRDs | Gateway/HTTPRoute resources unknown | Install CRDs: `kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/...` |
 
 ---
 
