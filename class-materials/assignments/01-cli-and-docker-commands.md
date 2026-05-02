@@ -1,5 +1,9 @@
 # Assignment 01 — CLI Essentials & Docker Commands
 
+> 📬 **Before you start:** Read the [Submission Guide](./SUBMISSION-GUIDE.md) to understand how to structure and submit your work.
+> 📖 **Reference submission:** See [assignment-01-reference.md](https://github.com/emage-tech/kubernetes-january-2026-cohort/blob/main/submissions/assignment-01/assignment-01-reference.md) for a model answer.
+
+
 > 📚 **Covers:** Sessions 1 (Why Docker) + 2 (Docker Architecture)
 > ⏱ **Estimated time:** 60–90 minutes
 > 👤 **Individual** | 🟢 **Beginner**
