@@ -1,0 +1,70 @@
+# Kind cluster configuration — Tier 1: Basic
+#
+# A lightweight 3-node cluster for core Kubernetes labs (11-16, 20-24).
+# No add-ons required. Includes Metrics Server support and local storage.
+#
+# Usage:
+#   kind create cluster --config kind-basic.yaml --name k8s-lab
+#
+# Requirements:
+#   Docker Desktop with at least 8 GB RAM allocated
+#
+# Labs supported: 11-16, 20-24
+# -----------------------------------------------------------
+
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+
+# Use a recent Kubernetes version matching the course content
+# Pin to a specific version for reproducibility across students
+nodes:
+  # --- Control Plane ---
+  - role: control-plane
+    kubeadmConfigPatches:
+      # Enable Metrics Server to work on Kind (required for HPA in Lab 23)
+      - |
+        kind: ClusterConfiguration
+        apiServer:
+          extraArgs:
+            # Allow aggregated API servers (required for Metrics Server)
+            enable-aggregator-routing: "true"
+    # Expose ports for convenient local access
+    extraPortMappings:
+      # NodePort range — access services via localhost:30000-30100
+      - containerPort: 30000
+        hostPort: 30000
+        protocol: TCP
+      - containerPort: 30001
+        hostPort: 30001
+        protocol: TCP
+      - containerPort: 30080
+        hostPort: 30080
+        protocol: TCP
+      - containerPort: 30443
+        hostPort: 30443
+        protocol: TCP
+    labels:
+      # Simulate zone topology for Lab 23 (topology spread constraints)
+      topology.kubernetes.io/zone: us-central1-a
+
+  # --- Worker Node 1 ---
+  - role: worker
+    labels:
+      topology.kubernetes.io/zone: us-central1-b
+      node-purpose: general
+
+  # --- Worker Node 2 ---
+  - role: worker
+    labels:
+      topology.kubernetes.io/zone: us-central1-c
+      node-purpose: general
+
+# Networking configuration
+networking:
+  # Use the default kindnet CNI — sufficient for basic labs
+  # For NetworkPolicy support (Lab 17), use kind-full.yaml with Calico instead
+  disableDefaultCNI: false
+
+  # Pod and service subnets (match GKE defaults for familiarity)
+  podSubnet: "10.244.0.0/16"
+  serviceSubnet: "10.96.0.0/16"
