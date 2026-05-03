@@ -1,4 +1,4 @@
-# GitHub Repository Guide — Kubernetes January 2026 Cohort
+# GitHub Repository Guide - Kubernetes January 2026 Cohort
 
 ## Overview
 
@@ -12,7 +12,7 @@ Every student in this cohort should maintain two GitHub repositories: one privat
 
 Suggested name: `k8s-cohort-private` or `kubernetes-classwork`
 
-This is your working space. Push everything here freely — assignments, rough labs, notes, broken YAML, attempts that failed. This is where you learn. It is not meant for hiring managers.
+This is your working space. Push everything here freely. Assignments, rough labs, notes, broken YAML, attempts that failed. This is where you learn. It is not meant for hiring managers.
 
 What goes here:
 - Weekly assignments
@@ -45,7 +45,7 @@ In her **private repo** she pushes freely:
 ```
 week3-assignment1.yaml        # basic deployment, fixed typos as she went
 notes.md                      # rough notes from class
-week3-lab-attempt1.yaml       # first attempt — broken
+week3-lab-attempt1.yaml       # first attempt, broken
 week3-lab-attempt2.yaml       # fixed version after debugging
 ```
 
@@ -63,7 +63,7 @@ README.md                            # explains what it does and how to run it
 Here is an example based on Alex's public portfolio repo:
 
 ```markdown
-# Kubernetes Portfolio — Alex Obi
+# Kubernetes Portfolio - Alex Obi
 
 A collection of production-grade Kubernetes configurations built during hands-on training.
 
@@ -89,26 +89,27 @@ Keep your README updated as you add projects. It is the first thing a recruiter 
 
 ---
 
-## How to Add Your TAs to Your Private Repo
+## How to Add Your Collaborators to Your Private Repo
 
-Your TAs need access to your private repo so they can review your assignments and give feedback. Follow these steps:
+Your TAs and instructor need access to your private repo so they can review your assignments and give feedback. Follow these steps:
 
-### Step 1 — Go to your private repo settings
+### Step 1 - Go to your private repo settings
 
 On GitHub, open your private repo and click **Settings** at the top.
 
-### Step 2 — Open Collaborators
+### Step 2 - Open Collaborators
 
 In the left sidebar, click **Collaborators** (under Access).
 
-### Step 3 — Add each TA
+### Step 3 - Add each person
 
-Click **Add people** and search for each TA by their GitHub username. Set their role to **Write** so they can leave comments and review your work.
+Click **Add people** and search for each person by their GitHub username. Set their role to **Write** so they can leave comments and review your work.
 
-Add all six TAs:
+Add all of the following:
 
-| TA Name | GitHub Username |
-|---------|----------------|
+| Name | GitHub Username |
+|------|----------------|
+| Olu Alade (Instructor) | `muyisbox` |
 | Bode Pillar | `bodepillar` |
 | Dare Oke | `damoke012` |
 | Abiola | `labiolly37` |
@@ -116,9 +117,9 @@ Add all six TAs:
 | Babajide Ajisafe | `bojide` |
 | David Asamoah | `daveasam141` |
 
-### Step 4 — They accept the invite
+### Step 4 - They accept the invite
 
-Each TA will receive an email invite to your repo. Once they accept, they will have access to review your work.
+Each person will receive an email invite to your repo. Once they accept, they will have access to review your work.
 
 ---
 
