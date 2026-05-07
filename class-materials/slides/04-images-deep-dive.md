@@ -25,6 +25,42 @@ manifest (or manifest list for multi-arch)
 
 ---
 
+## Hashing and SHA — Why It Matters for Images
+
+A **hash function** takes any input (a file, a string, an entire image layer) and produces a
+fixed-length fingerprint called a **digest**. The same input always produces the same digest.
+Change even one byte and the digest is completely different.
+
+**SHA-256** (Secure Hash Algorithm, 256-bit) is the hash function used by Docker and the OCI
+image spec:
+
+```
+Input: "Hello World"   → sha256:a591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e
+Input: "Hello World!"  → sha256:7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069
+```
+
+**Key properties:**
+
+- **Deterministic** — same content always produces the same hash
+- **One-way** — you cannot reverse a hash back to the original content
+- **Collision-resistant** — practically impossible for two different inputs to produce the same hash
+- **Avalanche effect** — a tiny change in input produces a completely different hash
+
+**How Docker uses SHA-256:**
+
+- Every **layer** is identified by a SHA-256 digest of its contents
+- Every **image manifest** and **config blob** is also content-addressed
+- When you `docker pull`, the client verifies each downloaded layer's digest matches — if
+  it doesn't, the pull fails (tamper detection)
+- Two images that share a layer (same digest) store and transfer it only once (deduplication)
+
+```bash
+# See the SHA-256 digests for each layer of an image
+docker image inspect nginx:1.25 -f '{{.RootFS.Layers}}'
+```
+
+---
+
 ## Layers, Digests, and Tags
 
 - **Layer** — a read-only diff produced by one build step
@@ -214,6 +250,77 @@ docker image pull --platform=linux/arm64 nginx:1.25
 
 **Rule of thumb:** CI produces immutable tags (SHA, digest). Humans reference semver.
 Deploys pin to digests.
+
+---
+
+## Tagging Strategies Defined
+
+**Semantic Versioning (Semver) — `MAJOR.MINOR.PATCH`**
+
+The most common versioning scheme in software. Each number has a specific meaning:
+
+- `myapp:1.4.2` — version 1, feature set 4, patch 2
+- Bump `PATCH` (1.4.2 → 1.4.3) for bug fixes with no API changes
+- Bump `MINOR` (1.4.2 → 1.5.0) for new features that are backwards-compatible
+- Bump `MAJOR` (1.4.2 → 2.0.0) for breaking changes
+
+Best for: released services, libraries, anything with a public API. Consumers can reason
+about upgrade risk from the version number alone.
+
+**Git SHA**
+
+Tags the image with the short git commit hash that produced it:
+
+- `myapp:git-a1b2c3d` — built from commit `a1b2c3d`
+- Every commit produces a unique, traceable tag
+- If a production Pod is running `myapp:git-a1b2c3d`, you can `git show a1b2c3d` to see
+  exactly what code is inside
+
+Best for: CI pipelines where every merge or push produces an image. Enables instant traceability
+from a running container back to source code.
+
+**Date-Based (CalVer)**
+
+Tags the image with the build date:
+
+- `myapp:2026-01-15` — built on January 15, 2026
+- Makes "how old is this image?" instantly obvious
+- Often combined with a sequence number for multiple builds per day: `myapp:2026-01-15.2`
+
+Best for: nightly builds, regularly scheduled releases, or when "freshness" matters more than
+feature tracking.
+
+**Digest Pin**
+
+Uses the immutable SHA-256 digest instead of a human-readable tag:
+
+- `myapp@sha256:7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069`
+- Cannot be moved or overwritten — the digest **is** the content
+- If someone pushes a new image to `myapp:1.4.2`, the tag moves, but the digest never changes
+
+Best for: production Kubernetes manifests. Guarantees byte-for-byte reproducibility. The
+tradeoff is readability — digests are long and opaque.
+
+**Combined — `SEMVER-SHA`**
+
+Gets the best of both worlds:
+
+- `myapp:1.4.2-a1b2c3d` — human-readable version + traceable commit
+- Readable in dashboards, unique across builds, traceable to source
+
+Best for: teams that want semver for release communication and git SHA for debugging.
+
+```bash
+# Example: CI pipeline tagging an image with all strategies
+VERSION="1.4.2"
+SHA=$(git rev-parse --short HEAD)
+DATE=$(date +%Y-%m-%d)
+
+docker image tag myapp:latest myapp:${VERSION}
+docker image tag myapp:latest myapp:git-${SHA}
+docker image tag myapp:latest myapp:${DATE}
+docker image tag myapp:latest myapp:${VERSION}-${SHA}
+```
 
 ---
 
