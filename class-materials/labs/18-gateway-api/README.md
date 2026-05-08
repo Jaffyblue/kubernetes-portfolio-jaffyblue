@@ -17,6 +17,7 @@ The Gateway API is the future of Kubernetes ingress. In this lab you will:
 - Istio installed on the cluster (`kubectl get pods -n istio-system`)
 - Gateway API CRDs installed (`kubectl get crd gateways.gateway.networking.k8s.io`)
 - A running GKE cluster with kubectl configured
+- Cluster-admin permissions (required for Gateway and GatewayClass creation)
 
 ### Check prerequisites
 

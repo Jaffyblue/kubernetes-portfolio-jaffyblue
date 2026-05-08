@@ -68,18 +68,18 @@ spec:
         # We define the annotation here for reference, but the ServiceMonitor below
         # is the recommended approach for kube-prometheus-stack deployments.
         prometheus.io/scrape: "true"
-        prometheus.io/port: "5000"
+        prometheus.io/port: "8080"
         prometheus.io/path: "/metrics"
     spec:
       containers:
         - name: student-app
-          # prom/prometheus image exposes /metrics on port 9090 internally,
-          # but we remap via containerPort. For a realistic student-app substitute
-          # replace this with your actual application image.
-          image: nginx:1.25-alpine   # placeholder — replace with your app image
+          # This image is a lightweight Go app that exposes Prometheus metrics
+          # on /metrics (port 8080). It generates realistic counter, gauge,
+          # and histogram metrics — perfect for learning PromQL.
+          image: quay.io/brancz/prometheus-example-app:v0.3.0
           ports:
             - name: http-metrics     # IMPORTANT: the port NAME must match the ServiceMonitor
-              containerPort: 5000
+              containerPort: 8080
           resources:
             requests:
               cpu: 50m
@@ -108,7 +108,7 @@ spec:
     app: student-app               # routes traffic to pods with this label
   ports:
     - name: http-metrics           # name must match ServiceMonitor's endpoints[].port
-      port: 5000                   # port exposed on the Service (cluster-internal)
+      port: 8080                   # port exposed on the Service (cluster-internal)
       targetPort: http-metrics     # maps to containerPort named "http-metrics" on the pod
 
 ---

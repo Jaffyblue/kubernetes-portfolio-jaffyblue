@@ -1,5 +1,7 @@
 # Session 30 — Day 2 Operations & Capstone
 
+> **Related Sessions:** Session 19 (cert-manager), Session 26 (ArgoCD for multi-cluster)
+
 ---
 
 ## Cluster Upgrades
@@ -193,6 +195,113 @@ Active-Active              Active-Passive           Hub-and-Spoke
 **Active-Passive:** One cluster handles all traffic; the standby cluster is idle until the primary fails. Simpler to operate but wastes standby capacity. Velero backups + restore is a common failover mechanism.
 
 **Hub-and-Spoke:** A central "hub" cluster runs management tooling (ArgoCD, monitoring, policy engines). Spoke clusters run workloads and are managed from the hub. Common pattern for platform teams managing many tenant clusters.
+
+---
+
+## etcd Backup & Restore
+
+etcd is the key-value store that holds **all** Kubernetes cluster state — every resource, Secret, ConfigMap, and controller definition lives here. Losing etcd without a backup means losing the entire cluster configuration.
+
+**Self-Managed Clusters:**
+```bash
+# Save a snapshot (all four flags are required)
+etcdctl snapshot save /backup/etcd-$(date +%Y%m%d).db \
+  --endpoints=https://127.0.0.1:2379 \
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/server.crt \
+  --key=/etc/kubernetes/pki/etcd/server.key
+
+# Restore from a snapshot (creates a new data directory)
+etcdctl snapshot restore /backup/etcd-snapshot.db \
+  --data-dir=/var/lib/etcd-restore
+# Then update the etcd pod manifest to point to the new --data-dir and restart
+```
+
+**Managed Kubernetes (GKE/EKS/AKS):** The cloud provider manages etcd entirely — you cannot access it directly, and backups happen automatically behind the scenes.
+
+**etcd vs Velero:**
+
+- **etcd snapshot** = cluster-level state — captures every API object in the cluster at once
+- **Velero** = application-level backup — selectively backs up namespaces, resources, and persistent volumes
+- Use both for comprehensive disaster recovery: etcd for full cluster restore, Velero for granular application recovery
+
+> **CKA Note:** Understanding etcd backup and restore is a core CKA exam objective, even if you work exclusively with managed Kubernetes.
+
+---
+
+## Node Auto-Repair & Self-Healing
+
+Managed Kubernetes services automatically detect and replace unhealthy nodes so you don't have to monitor them manually.
+
+**GKE Auto-Repair:**
+
+- Triggers when a node is `NotReady` for 10+ minutes, has a full boot disk, or an unresponsive kubelet
+- Repair sequence: node is **cordoned** (no new pods) → **drained** (existing pods evicted) → **recreated** from the node pool template
+- Enabled by default on GKE node pools
+
+**EKS Managed Node Groups:**
+
+- EC2 health checks detect unhealthy instances
+- The Auto Scaling Group terminates the bad instance and launches a replacement
+- Pods are rescheduled by the scheduler after node termination
+
+**AKS:**
+
+- Node auto-repair is enabled by default
+- Replaces nodes that fail consecutive health checks (similar cordon → drain → replace flow)
+
+**PDB Interaction:** Auto-repair respects PodDisruptionBudgets. If a PDB blocks pod eviction (e.g., `minAvailable` would be violated), the drain waits — and may time out, delaying repair.
+
+**Best Practice:** Always configure PDBs for critical workloads so that auto-repair never evicts all replicas of a service simultaneously.
+
+---
+
+## Certificate Rotation
+
+Kubernetes relies on TLS certificates for all control plane and node communication. Expired certificates can make an entire cluster unreachable.
+
+**Two Categories:**
+
+1. **Control plane certificates** — API server, kubelet, etcd peer/client certs
+2. **Workload certificates** — TLS certificates for your applications (Ingress, mTLS, etc.)
+
+**Managed Kubernetes:** Control plane certificates are rotated automatically by the cloud provider. You never see or manage them.
+
+**Self-Managed Clusters:**
+```bash
+# Check certificate expiry dates
+kubeadm certs check-expiration
+
+# Renew all control plane certificates
+kubeadm certs renew all
+# Then restart control plane static pods (API server, controller-manager, scheduler)
+```
+
+**What happens when certificates expire:** The API server becomes unreachable, kubelet cannot communicate with the control plane, and the cluster is effectively **down**. This is one of the most common causes of self-managed cluster outages.
+
+**Workload Certificates:** Use cert-manager (Session 19) for automatic renewal. cert-manager renews certificates before expiry (default: when 2/3 of the certificate lifetime has elapsed) and updates the corresponding Secret automatically.
+```bash
+# Check all certificate statuses across the cluster
+kubectl get certificates -A
+```
+
+---
+
+## Cluster Migration Strategies
+
+When you need to move workloads from one cluster to another — whether for a major version upgrade, cloud region change, or provider migration.
+
+**Blue/Green Cluster Migration:**
+Provision a new cluster → deploy all workloads → run validation tests → cut DNS to the new cluster → decommission the old cluster. This is the **safest** approach but requires running two full clusters simultaneously (most expensive).
+
+**Velero Backup/Restore Migration:**
+Take a Velero backup from the source cluster → restore to the destination cluster. Works well for stateless applications. Stateful workloads require additional persistent volume migration or data replication.
+
+**Key Principle:** Externalize state wherever possible — use managed databases (Cloud SQL, RDS, Azure Database), object storage (GCS, S3) for files, and managed caches (Memorystore, ElastiCache). When state lives outside the cluster, workloads become portable and migration is straightforward.
+
+**DNS Cutover:** Use weighted DNS routing (Cloud DNS, Route53, Azure Traffic Manager) to gradually shift traffic — start with 10% to the new cluster, validate, then increase to 100%. This limits blast radius if something is misconfigured.
+
+**Cross-reference:** Session 26 (ArgoCD) — ArgoCD can deploy the same manifests to both the old and new cluster simultaneously during migration, ensuring both clusters stay in sync until cutover is complete.
 
 ---
 

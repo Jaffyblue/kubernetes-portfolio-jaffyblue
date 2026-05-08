@@ -279,6 +279,40 @@ spec:
 
 ---
 
+### Native Sidecar Containers (Kubernetes 1.29+)
+
+**The Problem:** Traditional sidecars (just another container in the pod) have no startup or shutdown ordering guarantees. A log collector might start *after* the application, missing early logs, or terminate *before* the application finishes, losing final log entries. Service mesh proxies like Envoy face the same issue — the app container can start sending traffic before the proxy is ready.
+
+**The Solution:** Kubernetes 1.29 introduced native sidecar containers (GA). These are init containers declared with `restartPolicy: Always`, which changes their behavior fundamentally:
+
+- **Starts before regular containers** — guaranteed to be running before your app starts
+- **Outlives regular containers during shutdown** — keeps running while the pod terminates, so it can flush logs, drain connections, etc.
+- **Restarts automatically if it crashes** — unlike a normal init container that would block pod startup on failure
+
+```yaml
+initContainers:
+  - name: log-collector
+    image: fluent/fluent-bit:latest
+    restartPolicy: Always          # this makes it a native sidecar
+    volumeMounts:
+      - name: shared-logs
+        mountPath: /var/log/app
+containers:
+  - name: app
+    image: my-app:1.0
+    volumeMounts:
+      - name: shared-logs
+        mountPath: /var/log/app
+```
+
+**Startup order:** `log-collector` starts and becomes ready first, then `app` starts — the app can write logs from the very first line knowing the collector is already running.
+
+**Shutdown order:** `app` receives SIGTERM and exits, then `log-collector` continues running to flush remaining logs before it is terminated.
+
+> **Note:** Istio's sidecar injection now uses native sidecars by default, eliminating the long-standing race condition where application containers could start before the Envoy proxy was ready. See Session 27 for service mesh details.
+
+---
+
 ## Pods/Containers - Resource Management
 
 **Resource Types:** CPU, Memory (gotten from the node)

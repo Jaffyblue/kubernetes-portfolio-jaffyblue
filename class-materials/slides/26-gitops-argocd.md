@@ -1,5 +1,7 @@
 # Session 26 — GitOps with ArgoCD
 
+> **Related Sessions:** Session 24 (Helm charts), Session 29 (CI/CD pipelines)
+
 ---
 
 ## GitOps
@@ -270,6 +272,72 @@ kubectl apply -n argocd \
 - Dex server handles external IdP authentication
 - Supports: OIDC, SAML, LDAP, GitHub, GitLab, Okta
 - Maps IdP groups to ArgoCD roles
+
+---
+
+## AppProject for Tenant Isolation
+
+In a multi-tenant ArgoCD deployment, `AppProject` is the primary mechanism for enforcing boundaries between teams. Each team gets a project that restricts which Git repos they can deploy from, which namespaces they can target, and which resource types they can create.
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: team-payments
+  namespace: argocd
+spec:
+  description: "Payments team — restricted to their repos and namespaces"
+  sourceRepos:
+    - "https://github.com/myorg/payments-*"      # only their repos
+  destinations:
+    - namespace: "payments-*"                     # only payments namespaces
+      server: "https://kubernetes.default.svc"    # this cluster only
+  clusterResourceWhitelist: []                    # no cluster-scoped resources
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota                         # prevent quota tampering
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole                           # prevent privilege escalation
+```
+
+Without an AppProject, all Applications land in the `default` project which has no restrictions. In production, the `default` project should be locked down and every team should receive a dedicated AppProject scoped to their repositories and namespaces.
+
+---
+
+## Multi-Cluster Registration
+
+ArgoCD can manage workloads across multiple clusters from a single control plane, following a **Hub-and-Spoke** pattern: one ArgoCD instance runs on a management cluster and deploys to multiple workload clusters.
+
+**Register a remote cluster:**
+
+```bash
+argocd cluster add <context-name>
+```
+
+This command creates a `ServiceAccount` and `ClusterRoleBinding` on the target cluster, then stores the credentials as a Secret in the ArgoCD namespace.
+
+**Application targeting a remote cluster:**
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: payments-api-staging
+  namespace: argocd
+spec:
+  project: team-payments
+  source:
+    repoURL: https://github.com/myorg/payments-api.git
+    targetRevision: main
+    path: deploy/overlays/staging
+  destination:
+    server: https://staging-cluster.example.com   # remote cluster URL
+    namespace: payments
+```
+
+The only difference from an in-cluster Application is `destination.server` — instead of `https://kubernetes.default.svc`, it points to the remote cluster's API server URL.
+
+> **Cross-reference:** Multi-cluster fleet management patterns (including fleet-wide ApplicationSets and cluster generators) are covered in depth in Session 30.
 
 ---
 
