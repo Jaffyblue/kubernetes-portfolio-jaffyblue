@@ -382,7 +382,7 @@ service skips its shutdown hooks (DB connection close, in-flight request drain, 
 ```bash
 cat > Dockerfile.bad <<'EOF'
 FROM ubuntu:latest
-ADD ./foo.tar.gz /opt/
+ADD ./script.sh /opt/
 ADD http://example.com/foo.tar.gz /
 RUN apt-get update
 RUN apt-get install -y curl
@@ -396,8 +396,10 @@ docker container run --rm -i hadolint/hadolint < Dockerfile.bad
 You'll see warnings about (rule IDs as of current hadolint; the exact set drifts over time):
 
 - `DL3007` — don't use `latest`
-- `DL3020` — use `COPY` instead of `ADD` for local files (the `./foo.tar.gz` line; remote-URL
-  `ADD`s are flagged by a different rule or not at all in newer versions)
+- `DL3020` — use `COPY` instead of `ADD` for plain local files (the `./script.sh` line).
+  Note: hadolint deliberately *doesn't* flag `ADD ./foo.tar.gz` because auto-extraction is
+  the one legitimate use of `ADD`; remote-URL `ADD` also no longer trips `DL3020` — the
+  guidance now is "use `RUN curl/wget` instead" but it's not a hadolint rule.
 - `DL3008` — pin apt package versions
 - `DL3009` — add `rm -rf /var/lib/apt/lists/*` after install
 - `DL3015` — `--no-install-recommends`
