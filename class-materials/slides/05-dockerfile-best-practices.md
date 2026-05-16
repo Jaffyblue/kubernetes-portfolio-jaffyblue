@@ -254,18 +254,25 @@ CMD ["node", "dist/server.js"]
 
 ```dockerfile
 FROM python:3.11 AS build
+RUN python -m venv /opt/venv
+ENV PATH=/opt/venv/bin:$PATH
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --user --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 FROM python:3.11-slim AS runtime
+COPY --from=build /opt/venv /opt/venv
+ENV PATH=/opt/venv/bin:$PATH
 WORKDIR /app
-COPY --from=build /root/.local /root/.local
-ENV PATH=/root/.local/bin:$PATH
 COPY . .
 USER 1000
 CMD ["python", "-m", "app"]
 ```
+
+> **Why a venv at `/opt/venv` instead of `pip install --user`?** `--user` writes to
+> `/root/.local`, but `/root` is mode `700` on Debian-based images — a non-root runtime user
+> can't read it, and the entrypoint fails at start with `Permission denied`. A venv at a
+> world-readable path sidesteps the problem.
 
 ---
 
@@ -308,8 +315,10 @@ layer cache is cold.
 # syntax=docker/dockerfile:1.7
 
 FROM alpine
+RUN apk add --no-cache git
 RUN --mount=type=secret,id=github_token \
-    git clone https://$(cat /run/secrets/github_token)@github.com/my-org/private.git
+    git -c "http.https://github.com/.extraheader=Authorization: Bearer $(cat /run/secrets/github_token)" \
+        clone https://github.com/my-org/private.git
 ```
 
 ```bash
@@ -317,6 +326,10 @@ docker build --secret id=github_token,env=GH_TOKEN -t myimage .
 ```
 
 The token is available during that `RUN` but is never written to any layer.
+
+> **Don't** embed the token in the URL (`https://$TOKEN@github.com/...`) — git persists the
+> clone URL into the cloned repo's `.git/config`, so the token lands in a subsequent layer.
+> The `-c "http.…extraheader=…"` form keeps the credential out of the working tree.
 
 ### SSH forwarding
 
@@ -370,8 +383,17 @@ Kubernetes reinforces this with `securityContext.runAsNonRoot: true` — Session
 Docker can probe the container to determine if it's healthy.
 
 ```dockerfile
+# Works only if the image has curl. `python:3.11-slim`, `alpine`, distroless do NOT.
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD curl -fsS http://localhost:8080/healthz || exit 1
+```
+
+If `curl` isn't in the base image, either install it or use a probe that ships with the
+runtime — e.g. for a Python image:
+
+```dockerfile
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8080/healthz').status==200 else 1)"]
 ```
 
 `docker ps` will show `(healthy)` / `(unhealthy)`. Compose and orchestrators can act on it.
