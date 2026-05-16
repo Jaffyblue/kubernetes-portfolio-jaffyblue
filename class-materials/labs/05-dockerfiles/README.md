@@ -26,6 +26,8 @@ cat > go.mod <<'EOF'
 module example.com/hello
 
 go 1.22
+
+require github.com/gorilla/mux v1.8.1
 EOF
 
 cat > main.go <<'EOF'
@@ -35,19 +37,28 @@ import (
     "fmt"
     "net/http"
     "os"
+
+    "github.com/gorilla/mux"
 )
 
 func main() {
     port := os.Getenv("PORT")
     if port == "" { port = "8080" }
-    http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+    r := mux.NewRouter()
+    r.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
         fmt.Fprintln(w, "hello from go")
     })
     fmt.Println("listening on", port)
-    http.ListenAndServe(":"+port, nil)
+    http.ListenAndServe(":"+port, r)
 }
 EOF
+
+# Generate go.sum (containerised — no local Go needed)
+docker container run --rm -v "$PWD":/src -w /src golang:1.22 go mod tidy
 ```
+
+The dependency on `gorilla/mux` is small but real — it gives `go mod download` something to
+do, which makes the cache-mount benefit in Part 4 visible.
 
 ---
 
@@ -77,7 +88,7 @@ cat > Dockerfile <<'EOF'
 # ---- build stage ----
 FROM golang:1.22 AS build
 WORKDIR /src
-COPY go.mod ./
+COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/app ./...
@@ -98,9 +109,12 @@ Expect the runtime image to be a couple of MB — no shell, no libc, no Go toolc
 
 ### 3.1 Confirm it still works
 
+> Host port `8080` is a common collision (Docker Desktop, dev servers, …). The lab uses
+> `18080`/`18081` to dodge that. If you have your own free port, swap it in.
+
 ```bash
-docker container run --rm -d -p 8080:8080 --name hello hello:multi
-curl http://localhost:8080
+docker container run --rm -d -p 18080:8080 --name hello hello:multi
+curl http://localhost:18080
 docker container rm -f hello
 ```
 
@@ -115,7 +129,9 @@ docker builder prune -af
 time docker image build -t hello:multi .
 ```
 
-Note how long `go mod download` takes.
+Note how long `go mod download` takes (a few seconds for `gorilla/mux` and its transitive
+deps). With BuildKit's local layer cache wiped, every CI run pays this cost — until you add
+a cache mount.
 
 ### 4.2 Add a cache mount
 
@@ -208,20 +224,26 @@ EOF
 
 ### 6.2 Dockerfile
 
+Use a venv at a world-readable path. `pip install --user` writes to `/root/.local`, but
+`/root` is mode `700` on Debian-based images — a non-root runtime user can't read it.
+A venv under `/opt/venv` sidesteps that entirely.
+
 ```bash
 cat > Dockerfile <<'EOF'
 # syntax=docker/dockerfile:1.7
 
 FROM python:3.11-slim AS build
+RUN python -m venv /opt/venv
+ENV PATH=/opt/venv/bin:$PATH
 WORKDIR /app
 COPY requirements.txt .
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --user --no-cache-dir -r requirements.txt
+    pip install --no-cache-dir -r requirements.txt
 
 FROM python:3.11-slim AS runtime
+COPY --from=build /opt/venv /opt/venv
+ENV PATH=/opt/venv/bin:$PATH
 WORKDIR /app
-COPY --from=build /root/.local /root/.local
-ENV PATH=/root/.local/bin:$PATH
 COPY app.py .
 RUN useradd --create-home --uid 1000 app && chown -R app /app
 USER app
@@ -230,9 +252,9 @@ CMD ["gunicorn", "-b", "0.0.0.0:8080", "app:app"]
 EOF
 
 docker image build -t hello-py:1.0 .
-docker container run --rm -d -p 8081:8080 --name hello-py hello-py:1.0
+docker container run --rm -d -p 18081:8080 --name hello-py hello-py:1.0
 sleep 1
-curl http://localhost:8081
+curl http://localhost:18081
 docker container rm -f hello-py
 ```
 
@@ -287,33 +309,71 @@ docker container run --rm demo:both override       # "override"
 
 ## Part 8: Shell vs Exec Form — Signal Handling
 
-### 8.1 Shell form breaks SIGTERM
+> **Subtlety up front.** The classic demo "`CMD sleep 60` hangs for 10 s on stop" is
+> *unreliable*. Two things conspire:
+>
+> 1. Modern shells (`dash`, `busybox ash`) `exec` a single-command `-c`, so `sleep` ends up
+>    as PID 1 directly — there's no shell holding the signal.
+> 2. Even when a binary *is* PID 1, the kernel only delivers signals that the process has
+>    installed a handler for. `sleep`/`tail`/`cat` don't, so SIGTERM to PID 1 is silently
+>    dropped — even in exec form — and docker has to SIGKILL.
+>
+> To see the contrast cleanly we need a program that **explicitly handles SIGTERM**, and
+> then compare exec form (handler reachable) with shell form (shell intercepts and stays
+> alive instead).
+
+### 8.0 A tiny program that handles SIGTERM gracefully
 
 ```bash
-cat > Dockerfile.shell <<'EOF'
-FROM alpine
-CMD sleep 60
+cat > handler.py <<'EOF'
+import signal, sys
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+print("listening", flush=True)
+signal.pause()
 EOF
-docker image build -f Dockerfile.shell -t demo:shell .
-
-docker container run -d --name shellform demo:shell
-time docker container stop shellform             # ~10 s — shell didn't forward the signal
-docker container rm shellform
 ```
 
-### 8.2 Exec form handles it
+### 8.1 Exec form: handler is reached, shutdown is graceful
 
 ```bash
 cat > Dockerfile.exec <<'EOF'
-FROM alpine
-CMD ["sleep", "60"]
+FROM python:3.11-slim
+COPY handler.py /handler.py
+CMD ["python", "/handler.py"]
 EOF
 docker image build -f Dockerfile.exec -t demo:exec .
 
 docker container run -d --name execform demo:exec
-time docker container stop execform              # ~instant
+sleep 0.5
+# --timeout 5 keeps the lab snappy; default would be 10 s. (--time is deprecated.)
+time docker container stop --timeout 5 execform
+docker container inspect execform --format 'ExitCode={{.State.ExitCode}}'   # 0 — clean exit
 docker container rm execform
 ```
+
+Sub-second stop, exit code `0` — `python` got SIGTERM and the handler called `sys.exit(0)`.
+
+### 8.2 Shell form: shell intercepts, container is SIGKILLed
+
+```bash
+cat > Dockerfile.shell <<'EOF'
+FROM python:3.11-slim
+COPY handler.py /handler.py
+# Multi-command keeps the shell alive as PID 1 — no tail-call exec into python.
+CMD echo starting; python /handler.py
+EOF
+docker image build -f Dockerfile.shell -t demo:shell .
+
+docker container run -d --name shellform demo:shell
+sleep 0.5
+time docker container stop --timeout 5 shellform
+docker container inspect shellform --format 'ExitCode={{.State.ExitCode}}'   # 137 = SIGKILL
+docker container rm shellform
+```
+
+~5 s wall-time and exit code `137` — the shell was PID 1, the SIGTERM never propagated to
+python, and docker had to kill the container after the timeout. **Production fallout:** your
+service skips its shutdown hooks (DB connection close, in-flight request drain, etc.).
 
 ---
 
@@ -322,6 +382,7 @@ docker container rm execform
 ```bash
 cat > Dockerfile.bad <<'EOF'
 FROM ubuntu:latest
+ADD ./foo.tar.gz /opt/
 ADD http://example.com/foo.tar.gz /
 RUN apt-get update
 RUN apt-get install -y curl
@@ -332,14 +393,15 @@ EOF
 docker container run --rm -i hadolint/hadolint < Dockerfile.bad
 ```
 
-You'll see warnings about:
+You'll see warnings about (rule IDs as of current hadolint; the exact set drifts over time):
 
 - `DL3007` — don't use `latest`
-- `DL3020` — use `COPY` instead of `ADD`
+- `DL3020` — use `COPY` instead of `ADD` for local files (the `./foo.tar.gz` line; remote-URL
+  `ADD`s are flagged by a different rule or not at all in newer versions)
 - `DL3008` — pin apt package versions
 - `DL3009` — add `rm -rf /var/lib/apt/lists/*` after install
 - `DL3015` — `--no-install-recommends`
-- Separate `apt-get install` calls (bad caching)
+- `DL3059` — consecutive `RUN` instructions (consolidate them)
 
 Fix the issues and re-lint until clean.
 
@@ -356,17 +418,29 @@ A realistic end state:
 
 | Image | Size |
 |---|---|
-| `hello:naive` | ~1000 MB |
-| `hello:multi` | ~5 MB |
-| `hello-py:1.0` | ~160 MB |
+| `hello:naive` | ~1.3 GB |
+| `hello:multi` | ~13 MB (~3 MB without BuildKit attestations) |
+| `hello-py:1.0` | ~220 MB |
+
+> Docker 23+ with BuildKit attaches an SBOM + provenance attestation to each image; that's
+> what inflates the "disk usage" figure for tiny static binaries. To see the bare content
+> size pass `--provenance=false --sbom=false` to `docker build`, or read the `CONTENT SIZE`
+> column of `docker image ls` (new in Docker 29.x).
 
 ---
 
 ## Clean Up
 
 ```bash
-docker container rm -f $(docker container ls -aq) 2>/dev/null
-docker image rm $(docker image ls 'hello*' 'demo*' -q) 2>/dev/null
+# Stop & remove any leftover lab containers (no-op if none).
+docker container ls -aq --filter name=hello --filter name=demo \
+  | xargs -r docker container rm -f
+
+# Remove lab images. `docker image ls` only accepts one repo arg, so filter by name instead.
+docker image ls --format '{{.Repository}}:{{.Tag}}' \
+  | grep -E '^(hello|demo)' \
+  | xargs -r docker image rm
+
 cd ~ && rm -rf ~/docker-lab-05
 ```
 
