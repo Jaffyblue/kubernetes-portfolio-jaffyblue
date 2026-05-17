@@ -1,9 +1,12 @@
 # Assignment 02 — Running Containers & Images Deep Dive
 
+> 📬 **Before you start:** Read the [Submission Guide](./SUBMISSION-GUIDE.md) for how to structure and submit your work.
+> 📖 **Reference submission:** See [assignment-01-reference.md](https://github.com/emage-tech/kubernetes-january-2026-cohort/blob/main/submissions/assignment-01/assignment-01-reference.md) for a model of the depth + format TAs expect.
+>
 > 📚 **Covers:** Sessions 3 (Running Containers) + 4 (Images Deep Dive)
 > ⏱ **Estimated time:** 90–120 minutes
 > 👤 **Individual** | 🟢 **Beginner**
-> 📝 **Submission:** Markdown report via Pull Request — reviewed by a TA
+> 📝 **Submission:** Single markdown report pushed to your own public repo — reviewed by a TA
 
 ## Why this assignment exists
 
@@ -35,7 +38,7 @@ By the end of this assignment you should be able to:
 - [ ] Lab 03 (`class-materials/labs/03-running-containers/`) completed
 - [ ] Lab 04 (`class-materials/labs/04-images/`) completed
 - [ ] A free [Docker Hub](https://hub.docker.com) **or** [GitHub](https://github.com) account if you want to push the image (optional — you can skip the push and still pass)
-- [ ] You have forked the cohort repo and can open PRs against it
+- [ ] You have your own **public** GitHub repo set up per the [Submission Guide](./SUBMISSION-GUIDE.md)
 
 ---
 
@@ -341,75 +344,17 @@ Paste the **command + output** for each of these. Use fenced code blocks. Trim l
 
 ---
 
-## Submission — Pull Request workflow
+## Submission
 
-> Read this section carefully. PRs that don't follow it will be sent back without review.
+Submit from **your own public GitHub repo**, not via PR to the cohort repo. The full process — repo naming, file layout, who to ping for review — lives in the **[Submission Guide](./SUBMISSION-GUIDE.md)**. Read it once, follow it every assignment.
 
-### Step 1 — Fork the cohort repo (if you haven't already)
+**Quick reference for this assignment:**
 
-Click **Fork** on `https://github.com/emage-tech/kubernetes-january-2026-cohort` and clone your fork locally.
+- **File path in your repo:** `submissions/assignment-02/assignment-02-<your-github-username>.md`
+- **Contents:** the single markdown report from Part 4 above (questions answered, evidence pasted, surprise + uncertainty sections filled in)
+- **After pushing:** DM a TA on Slack with your repo URL + direct link to the file, or post both in `#assignments`
 
-### Step 2 — Create a branch off `main`
-
-Branch name format: `feat/assignment-02-<your-github-username>`
-
-```bash
-git checkout main
-git pull origin main
-git checkout -b feat/assignment-02-<your-github-username>
-```
-
-### Step 3 — Add your report
-
-Save your report at:
-
-```
-submissions/assignment-02/<your-github-username>.md
-```
-
-If `submissions/assignment-02/` doesn't exist yet, create it. **Do not edit any other files** — your PR should be a single new file.
-
-### Step 4 — Commit using Conventional Commits
-
-```bash
-git add submissions/assignment-02/<your-github-username>.md
-git commit -m "feat(assignment-02): submit report for <your-github-username>"
-git push origin feat/assignment-02-<your-github-username>
-```
-
-### Step 5 — Open the PR
-
-Open a PR from your fork's branch into the cohort repo's `main`. Use this PR title and body:
-
-**Title:**
-```
-feat(assignment-02): submit report for <your-github-username>
-```
-
-**Body:**
-```markdown
-## Assignment 02 submission
-
-- **Student:** <Your Name>
-- **GitHub username:** <your-username>
-- **Cohort:** Kubernetes January 2026
-- **Sessions covered:** 3 (Running Containers) + 4 (Images Deep Dive)
-
-## Checklist
-- [ ] My report lives at `submissions/assignment-02/<my-username>.md`
-- [ ] My PR changes exactly one file
-- [ ] I answered all 8 questions
-- [ ] I included the requested command outputs as evidence
-- [ ] I cleaned up containers and images on my machine
-- [ ] I read CONTRIBUTING.md and followed the branch + commit conventions
-
-## Time spent
-~<N> hours
-```
-
-### Step 6 — Request a TA review
-
-Tag a TA in the PR (`@<ta-handle>`) or post the PR link in the cohort `#assignments` Slack channel. **Do not merge yourself** — the TA will merge after approval.
+> 📖 Compare your work against the [reference submission](https://github.com/emage-tech/kubernetes-january-2026-cohort/blob/main/submissions/assignment-01/assignment-01-reference.md) before you ping a TA — it shows the depth and structure they're looking for.
 
 ---
 
@@ -419,7 +364,7 @@ Tag a TA in the PR (`@<ta-handle>`) or post the PR link in the cohort `#assignme
 
 | # | Criterion | Pass condition |
 |---|-----------|---------------|
-| 1 | **PR hygiene** | One file changed, correct path, branch name follows convention, commit message is Conventional Commits |
+| 1 | **Submission hygiene** | File lives at `submissions/assignment-02/assignment-02-<username>.md` in the student's own public repo; repo is public; TA was pinged on Slack with repo URL + direct file link |
 | 2 | **Dockerfile correctness** | Builds successfully if cloned and run; uses one language stack, not both; has `WORKDIR`, `COPY`, `EXPOSE`, `CMD`; doesn't `COPY .` blindly |
 | 3 | **`.dockerignore` present** | File exists and excludes at least `.git` and language-specific cache dirs |
 | 4 | **All 8 questions answered** | Each answer is specific and demonstrates understanding — not just paraphrased questions |

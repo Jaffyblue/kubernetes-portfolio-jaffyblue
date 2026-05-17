@@ -1,9 +1,12 @@
 # Assignment 03 — Images & Dockerfile Best Practices
 
+> 📬 **Before you start:** Read the [Submission Guide](./SUBMISSION-GUIDE.md) for how to structure and submit your work.
+> 📖 **Reference submission:** See [assignment-01-reference.md](https://github.com/emage-tech/kubernetes-january-2026-cohort/blob/main/submissions/assignment-01/assignment-01-reference.md) for a model of the depth + format TAs expect.
+>
 > 📚 **Covers:** Sessions 4 (Images Deep Dive) + 5 (Dockerfile Best Practices & Advanced Builds)
 > ⏱ **Estimated time:** 120–180 minutes
 > 👤 **Individual** | 🟡 **Intermediate**
-> 📝 **Submission:** Markdown report + Dockerfiles via Pull Request — reviewed by a TA
+> 📝 **Submission:** Single markdown report (Dockerfiles pasted inline) pushed to your own public repo — reviewed by a TA
 
 ## Why this assignment exists
 
@@ -38,7 +41,7 @@ By the end of this assignment you should be able to:
 - [ ] Lab 05 (`class-materials/labs/05-dockerfiles/`) completed
 - [ ] Docker 23+ with BuildKit enabled (the default)
 - [ ] You have a working `~/.gitconfig` so `git rev-parse --short HEAD` returns a real SHA
-- [ ] You have forked the cohort repo and can open PRs against it
+- [ ] You have your own **public** GitHub repo set up per the [Submission Guide](./SUBMISSION-GUIDE.md)
 - [ ] (Optional, for Part 5) A GHCR or Docker Hub account if you want to push
 
 ---
@@ -359,7 +362,7 @@ docker system df
 
 ## Part 6 — The report (20–30 min)
 
-Write a markdown file named **`assignment-03-<your-github-username>.md`** containing the sections below. Submit it along with your final `Dockerfile`, `Dockerfile.naive`, `Dockerfile.secret`, `.dockerignore`, `app.py`, and `requirements.txt`.
+Write a single markdown file named **`assignment-03-<your-github-username>.md`** containing the sections below. Paste your `Dockerfile`, `Dockerfile.naive`, `Dockerfile.secret`, and `.dockerignore` **inline** under section 4 as fenced code blocks — the report is self-contained, no separate file uploads needed. (`app.py` and `requirements.txt` don't need pasting; they're identical for every student.)
 
 ```markdown
 # Assignment 03 — <Your Name>
@@ -436,75 +439,23 @@ For each, paste the command and output. Trim long output to the relevant lines.
 
 ---
 
-## Submission — Pull Request workflow
+## Submission
 
-> Same flow as Assignment 02. PRs that don't follow it will be sent back without review.
+Submit from **your own public GitHub repo**, not via PR to the cohort repo. The full process — repo naming, file layout, who to ping for review — lives in the **[Submission Guide](./SUBMISSION-GUIDE.md)**. Read it once, follow it every assignment.
 
-### Step 1 — Branch off `main`
+**Quick reference for this assignment:**
 
-```bash
-cd <your-fork-of-the-cohort-repo>
-git checkout main && git pull origin main
-git checkout -b feat/assignment-03-<your-github-username>
-```
+- **File path in your repo:** `submissions/assignment-03/assignment-03-<your-github-username>.md`
+- **Contents:** the single markdown report from Part 6 above. Paste `Dockerfile`, `Dockerfile.naive`, `Dockerfile.secret`, and `.dockerignore` **inline** as fenced code blocks under section 4 — no need to commit them as separate files.
+- **Before you ping a TA — self-check:**
+  - [ ] Final `Dockerfile` passes `hadolint` with no warnings
+  - [ ] Multi-stage image stops with `ExitCode=0` (not 137) within `--timeout 5`
+  - [ ] All 7 questions answered with explanations, not one-liners
+  - [ ] Image digest in the report matches the actual built image
+  - [ ] Repo is **public**
+- **After pushing:** DM a TA on Slack with your repo URL + direct link to the file, or post both in `#assignments`.
 
-### Step 2 — Add your submission
-
-Place everything under `submissions/assignment-03/<your-github-username>/`:
-
-```text
-submissions/assignment-03/<your-github-username>/
-├── README.md                  # the report (formerly assignment-03-<user>.md)
-├── Dockerfile
-├── Dockerfile.naive
-├── Dockerfile.secret
-├── .dockerignore
-├── app.py
-└── requirements.txt
-```
-
-Naming `README.md` lets the directory render directly on GitHub.
-
-### Step 3 — Commit using Conventional Commits
-
-```bash
-git add submissions/assignment-03/<your-github-username>/
-git commit -m "feat(assignment-03): submit images & dockerfile report for <your-github-username>"
-git push origin feat/assignment-03-<your-github-username>
-```
-
-### Step 4 — Open the PR
-
-**Title:**
-```
-feat(assignment-03): submit images & dockerfile report for <your-github-username>
-```
-
-**Body:**
-```markdown
-## Assignment 03 submission
-
-- **Student:** <Your Name>
-- **GitHub username:** <your-username>
-- **Cohort:** Kubernetes January 2026
-- **Sessions covered:** 4 (Images Deep Dive) + 5 (Dockerfile Best Practices)
-
-## Checklist
-- [ ] My submission lives under `submissions/assignment-03/<my-username>/`
-- [ ] PR adds files only — no edits to existing class material
-- [ ] Final `Dockerfile` passes `hadolint` with no warnings
-- [ ] Multi-stage image stops with `ExitCode=0` (not 137) inside `--timeout 5`
-- [ ] I answered all 7 questions
-- [ ] Image digest in the report matches the actual built image
-- [ ] I cleaned up containers, images, and builder cache on my machine
-
-## Time spent
-~<N> hours
-```
-
-### Step 5 — Request a TA review
-
-Tag a TA (`@<ta-handle>`) on the PR or drop the link in `#assignments`. **Do not self-merge.**
+> 📖 Compare your work against the [reference submission](https://github.com/emage-tech/kubernetes-january-2026-cohort/blob/main/submissions/assignment-01/assignment-01-reference.md) before pinging a TA — it shows the depth and structure they're looking for.
 
 ---
 
@@ -512,7 +463,7 @@ Tag a TA (`@<ta-handle>`) on the PR or drop the link in `#assignments`. **Do not
 
 | # | Criterion | Pass condition |
 |---|-----------|---------------|
-| 1 | **PR hygiene** | One directory added, correct path, branch + commit follow conventions, no edits to existing files |
+| 1 | **Submission hygiene** | File lives at `submissions/assignment-03/assignment-03-<username>.md` in the student's own public repo; repo is public; TA was pinged on Slack with repo URL + direct file link |
 | 2 | **Multi-stage correctness** | Two `FROM` lines with `AS` labels; runtime stage doesn't carry `pip`/build tools; venv at `/opt/venv` (not `/root/.local`) |
 | 3 | **Layer ordering** | `COPY requirements.txt` + `pip install` happens **before** `COPY app.py`; Q2 shows the install layer was `CACHED` after touching only `app.py` |
 | 4 | **Non-root + signals** | Runtime stage has a non-root `USER`; `CMD` is in **exec form**; Part 2.5 shows `ExitCode=0` within timeout (not 137) |
