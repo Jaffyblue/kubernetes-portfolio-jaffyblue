@@ -1,7 +1,7 @@
 # Assignment 06 — Jafaru Egieya
 
 **GitHub username:** jaffyblue
-**Date completed:** 2026-07-28
+**Date completed:** 2026-07-29
 
 ## 1. Answers to the 10 questions
 
